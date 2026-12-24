@@ -6,6 +6,8 @@ Change the settings of the Cellstar CSD-790FHG dash cam in English. The camera's
 
 Your file stays in your browser and is not uploaded. You can also download `index.html` and use it offline.
 
+The hosted page counts visits with Cloudflare Web Analytics, which uses no cookies.
+
 ## How to use
 
 1. Turn the camera off and take out the SD card.

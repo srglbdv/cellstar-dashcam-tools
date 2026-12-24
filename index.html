@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com">
 <meta name="description" content="Unofficial settings editor for the Cellstar CSD-790FHG dash cam. Runs in your browser; your file is not uploaded.">
 <meta name="theme-color" content="#00664F">
 <title>CSD-790FHG settings editor (unofficial)</title>
@@ -175,7 +175,7 @@
       </div>
     </div>
   </main>
-  <footer>Unofficial project, not made or endorsed by Cellstar. Use at your own risk. The screen picture is an illustration.</footer>
+  <footer>Unofficial project, not made or endorsed by Cellstar. Use at your own risk. The screen picture is an illustration. Visits are counted with Cloudflare Web Analytics, without cookies; your settings file is not sent.</footer>
 </div>
 
 <script>
@@ -441,5 +441,6 @@ $("download").onclick = () => {
   say("Download started. Now copy the file to the card.");
 };
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a2d38689579f4d07aeaeddd9f152b3a1"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
