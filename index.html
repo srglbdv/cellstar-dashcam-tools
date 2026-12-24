@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="description" content="Unofficial settings editor for the Cellstar CSD-790FHG dash cam. Runs in your browser; your file is not uploaded.">
+<meta name="theme-color" content="#00664F">
+<title>CSD-790FHG settings editor (unofficial)</title>
+<style>
+  :root { color-scheme: light dark; --sign:#00664F; --on-sign:#fff;
+    --ground:#F3F4F2; --surface:#fff; --ink:#17201C; --muted:#4A5650; --line:#D5DAD6; --control:#6F7A74;
+    --action:#00664F; --on-action:#fff; --changed:#F2A900; --changed-bg:#FFF4D6; --alert:#A3122A; --alert-bg:#FCE8EB; }
+  @media (prefers-color-scheme: dark) { :root {
+    --ground:#0F1412; --surface:#171E1B; --ink:#EDF2EF; --muted:#A9B6AF; --line:#2C3732; --control:#6E7D75;
+    --action:#4FD1A5; --on-action:#06251B; --changed-bg:#3A2F0C; --alert:#FF9BA8; --alert-bg:#3B141B; } }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { scroll-padding:16px; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--ground); color:var(--ink); line-height:1.55;
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",system-ui,sans-serif; }
+  :focus-visible { outline:3px solid var(--action); outline-offset:3px; }
+  .skip { position:absolute; left:-999px; } .skip:focus { left:8px; top:8px; z-index:9; background:var(--surface); color:var(--ink); padding:8px 12px; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right)); }
+
+  /* guide signs: Japanese over English, inset white rule */
+  .sign { background:var(--sign); color:var(--on-sign); border-radius:6px; box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--on-sign); padding:14px 20px; }
+  .sign [lang="ja"] { display:block; font-size:.95rem; letter-spacing:.12em; }
+  header { margin:16px 0 24px; }
+  h1 { margin:0; font-size:clamp(1.6rem,5vw,2.4rem); line-height:1.15; font-weight:800; text-wrap:balance; }
+  header p { margin:6px 0 0; max-width:62ch; }
+  h2 { margin:0; font-size:1.3rem; line-height:1.3; font-weight:800; }
+  p { margin:8px 0; text-wrap:pretty; }
+  code { font-size:.95em; overflow-wrap:anywhere; }
+  small, .muted { color:var(--muted); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 18px; font:inherit; font-weight:700;
+    border-radius:4px; border:2px solid var(--action); background:var(--action); color:var(--on-action); cursor:pointer; touch-action:manipulation; }
+  .btn.quiet { background:transparent; color:var(--action); border-color:var(--control); }
+  .btn:hover:not(:disabled) { filter:brightness(1.12); } .btn:disabled { opacity:.45; cursor:default; }
+  .link { font:inherit; font-size:.9rem; background:none; border:0; padding:4px 0; min-height:28px; color:var(--action); text-decoration:underline; cursor:pointer; }
+
+  /* before a file is open */
+  input[type="file"] { position:absolute; opacity:0; width:1px; height:1px; }
+  .drop { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; cursor:pointer; touch-action:manipulation;
+    background:var(--surface); border:3px dashed var(--control); border-radius:12px; padding:40px 20px 32px; }
+  .drop:hover, .over .drop { border-color:var(--action); }
+  .over .drop { background:var(--changed-bg); }
+  input[type="file"]:focus-visible + .drop { outline:3px solid var(--action); outline-offset:3px; }
+  .sd { fill:var(--sign); } .pins { stroke:var(--changed); stroke-width:8; stroke-linecap:round; }
+  .drop text { fill:#17201C; font:700 12px ui-monospace,Menlo,monospace; }
+  .steps { list-style:none; counter-reset:step; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:28px 0 0; padding:0; }
+  .steps li { counter-increment:step; border-top:3px solid var(--sign); padding-top:10px; }
+  .steps b { display:block; font-size:1.05rem; }
+  .steps b::before { content:counter(step) ". "; }
+  @media (max-width:640px) { .steps { grid-template-columns:1fr; gap:14px; } }
+  #error:not(:empty) { color:var(--alert); background:var(--alert-bg); padding:12px; border-radius:4px; font-weight:700; }
+
+  /* editor */
+  #editor { display:grid; grid-template-columns:320px minmax(0,1fr); gap:32px; align-items:start; }
+  aside { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:4px; }
+  #unit { background:#101412; border-radius:18px; padding:10px; }
+  #screen { position:relative; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; color:#fff; }
+  #screen svg { position:absolute; inset:0; width:100%; height:100%; }
+  #screen .inset { inset:6% 4% auto auto; width:32%; height:32%; border:2px solid #fff; border-radius:3px; z-index:1; }
+  #big { position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding:8px; font-size:2.6rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  #big small { display:block; font-size:.9rem; font-weight:400; color:#bbb; }
+  #icons span { position:absolute; z-index:2; background:#000b; border-radius:4px; padding:1px 7px; font-size:.7rem; font-weight:700; }
+  #caption { font-size:.9rem; }
+  nav ul { list-style:none; margin:12px 0; padding:0; border-top:1px solid var(--line); }
+  nav a { display:flex; justify-content:space-between; gap:8px; min-height:40px; align-items:center; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
+  nav a:hover { color:var(--action); text-decoration:underline; }
+  nav b { font-size:.8rem; background:var(--changed); color:#17201C; border-radius:999px; padding:0 8px; }
+  .actions { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+  .actions #download { grid-column:1 / -1; }
+  .actions .quiet { padding:0 8px; font-size:.86rem; line-height:1.2; }
+  #status { font-size:.95rem; min-height:1.55em; }
+  .note { background:var(--alert-bg); color:var(--alert); border-radius:4px; padding:10px 12px; }
+
+  section { margin:0 0 36px; }
+  .row { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:4px 24px; padding:18px 12px; border-bottom:1px solid var(--line); border-left:6px solid transparent; }
+  .row.changed { background:var(--changed-bg); border-left-color:var(--changed); }
+  .name { grid-column:1; margin:0; font-weight:800; font-size:1.05rem; }
+  .name [lang="ja"] { display:block; font-weight:400; font-size:.92rem; color:var(--muted); }
+  .help, .meta { grid-column:1; }
+  .help { margin:0; max-width:60ch; font-size:.93rem; }
+  .meta { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; }
+  .control { grid-column:2; grid-row:1 / span 3; min-width:0; }
+  select { width:100%; min-height:48px; font:inherit; padding:0 8px; background:var(--surface); color:var(--ink); border:1px solid var(--control); border-radius:4px; }
+  select:disabled { opacity:.65; }
+  .shown { display:block; margin-top:4px; }
+  fieldset { border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; }
+  fieldset label { position:relative; display:grid; place-content:center; text-align:center; min-height:48px; line-height:1.2; cursor:pointer; background:var(--surface); border:1px solid var(--control); touch-action:manipulation; }
+  fieldset label:first-of-type { border-radius:4px 0 0 4px; } fieldset label:last-of-type { border-radius:0 4px 4px 0; border-left:0; }
+  fieldset small { display:block; color:inherit; font-size:.75rem; }
+  fieldset input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  fieldset label:has(:checked) { background:var(--action); color:var(--on-action); border-color:var(--action); font-weight:800; }
+  fieldset label:has(:focus-visible) { outline:3px solid var(--action); outline-offset:3px; z-index:1; }
+  footer { font-size:.85rem; color:var(--muted); padding:24px 0 32px; }
+  .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+  @media (max-width:860px) {
+    html { scroll-padding-bottom:180px; }
+    #editor { grid-template-columns:1fr; gap:16px; }
+    aside { position:static; max-height:none; overflow:visible; }
+    .dock { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--surface); border-top:2px solid var(--sign); padding:8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    .actions { grid-template-columns:1fr 1fr 1.4fr; } .actions #download { grid-column:auto; order:3; }
+    .actions .btn { padding:0 6px; font-size:.9rem; line-height:1.2; }
+    #status { margin:0 0 6px; }
+    footer { padding-bottom:200px; }
+  }
+  @media (max-width:560px) { .row { grid-template-columns:1fr; } .control { grid-column:1; grid-row:auto; margin-top:8px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="sign">
+    <span lang="ja">ドライブレコーダー 本体設定</span>
+    <h1>Dash cam settings, in English</h1>
+    <p>For the <span translate="no">Cellstar CSD-790FHG</span>. Your settings file stays in this browser and is not uploaded.</p>
+  </header>
+  <main id="main">
+    <p id="error" role="alert"></p>
+    <div id="start">
+      <input type="file" id="file" name="settings" accept=".cfg,.CFG">
+      <label for="file" class="drop">
+        <svg width="132" height="172" viewBox="0 0 132 172" aria-hidden="true">
+          <path class="sd" d="M14 2h82a8 8 0 0 1 8 8v34l12 10v20l12 10v78a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z"/>
+          <path class="pins" d="M20 12v26M34 12v26M48 12v26M62 12v26M76 12v26M90 12v26"/>
+          <rect x="16" y="92" width="100" height="34" rx="4" fill="#fff"/>
+          <text x="66" y="113" text-anchor="middle">__SYSTEM.CFG</text>
+        </svg>
+        <span class="btn">Open settings file</span>
+        <span class="muted">or drop it anywhere on this page</span>
+      </label>
+      <ol class="steps">
+        <li><b>Take out the card</b>Turn the camera off first, then remove the SD card.</li>
+        <li><b>Back up the file</b>Copy <code translate="no">__SYSTEM.CFG</code> from the card’s top folder to your computer, twice.</li>
+        <li><b>Open one copy here</b>Keep the other copy unchanged in case you need it back.</li>
+      </ol>
+    </div>
+
+    <div id="editor" hidden>
+      <aside aria-label="Preview and actions">
+        <div id="unit"><div id="screen" role="img">
+          <svg id="front" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#4a6a86"/><path d="M0 95h320v85H0z" fill="#33423a"/><path d="M148 95h24l90 85H58z" fill="#4a4f4d"/><path d="M159 102h2v10h-2zM158 122h4v18h-4zM156 152h8v28h-8z" fill="#fff"/><text x="10" y="170" fill="#fff" font-size="14" font-weight="700">Front</text></svg><svg id="rear" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#6a5a70"/><path d="M0 95h320v85H0z" fill="#33423a"/><path d="M148 95h24l90 85H58z" fill="#4a4f4d"/><path d="M159 102h2v10h-2zM158 122h4v18h-4zM156 152h8v28h-8z" fill="#fff"/><text x="10" y="170" fill="#fff" font-size="14" font-weight="700">Rear</text></svg>
+          <div id="big"></div>
+          <div id="icons"><span style="left:6px;top:6px;color:#ff8080">● REC</span><span style="left:68px;top:6px">GPS</span><span style="right:6px;bottom:6px">MENU</span></div>
+        </div></div>
+        <p id="caption" class="muted"></p>
+        <nav aria-label="Setting groups"><ul></ul></nav>
+        <div class="dock">
+          <p id="status" role="status"></p>
+          <div class="actions">
+            <button type="button" class="btn" id="download">Download file</button>
+            <button type="button" class="btn quiet" id="revert">Undo changes</button>
+            <button type="button" class="btn quiet" id="reset">Use factory values</button>
+          </div>
+          <button type="button" class="link" id="unreset" hidden>Undo using factory values</button>
+        </div>
+        <p><button type="button" class="link" id="another">Open a different file</button></p>
+      </aside>
+      <div>
+        <div id="settings"></div>
+        <section>
+          <div class="sign"><span lang="ja">カードに戻す</span><h2>Put the new file on the card</h2></div>
+          <ol>
+            <li>Copy the downloaded file to the card’s top folder, replacing the old one. The name must be exactly <code translate="no">__SYSTEM.CFG</code>, without “(1)”.</li>
+            <li>Eject the card and put it back in the camera.</li>
+            <li>Power on, then check the camera’s menu.</li>
+          </ol>
+          <p class="note">Do not format the card, and do not move, rename or delete anything in its recording folders.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer>Unofficial project, not made or endorsed by Cellstar. Use at your own risk. The screen picture is an illustration.</footer>
+</div>
+
+<script>
+"use strict";
+const ONOFF = ["On", "Off"];                       // 0 = on, 1 = off
+const SENS = ["10 (most sensitive)","9","8","7","6","5","4","3","2","1 (least sensitive)"];
+const SPEED = ["40 km/h","50 km/h","60 km/h","70 km/h","80 km/h","90 km/h","100 km/h","Off"];
+
+// [byte offset, English name, Japanese menu name, options by byte value]
+const GROUPS = [
+  ["Recording", [
+    [0x15,"Camera mode (front)","カメラ設定",["Normal","HDR","Night Vision","HDR + Night Vision 1","HDR + Night Vision 2","HDR + Night Vision 3"]],
+    [0x1e,"Recording mode","録画モード",["Continuous","Continuous + Event"]],
+    [0x18,"G-sensor sensitivity","3Gセンサー感度",SENS],
+    [0x17,"Audio recording","音声録音",ONOFF],
+    [0x1d,"Date / speed overlay","インポーズ記録",ONOFF],
+    [0x21,"GPS positioning","位置情報取得",ONOFF],
+  ]],
+  ["Screen and sound", [
+    [0x29,"Screen","画面表示",["Camera picture","Clock","Current speed","Off (screen not shown)","All off (screen, LED, voice)"]],
+    [0x2a,"On-screen icons","アイコン表示",ONOFF],
+    [0x26,"Rear camera display","別体カメラ表示",["On","On: rear camera large","Off","Rear camera only"]],
+    [0x27,"Screen brightness","画面明るさ",["4 (brightest)","3","2","1 (dimmest)"]],
+    [0x28,"Night dimmer","ディマー",ONOFF],
+    [0x1c,"Voice guidance","ボイス",ONOFF],
+    [0x16,"Volume","音量調整",["3 (loud)","2","1 (quiet)","0 (mute)"]],
+    [0x2c,"Video output (V-OUT)","V-OUT",ONOFF],
+  ]],
+  ["GPS alerts (Japan database)", [
+    [0x34,"Speed cameras","取締機",ONOFF],
+    [0x2e,"Highway wrong-way zones","高速道逆走注意エリア",ONOFF],
+    [0x2f,"30 km/h zones","ゾーン30",ONOFF],
+    [0x30,"Accident-prone areas","事故多発エリア",ONOFF],
+    [0x31,"Accident-prone roads","事故多発路線",ONOFF],
+    [0x32,"Elementary schools","小学校",ONOFF],
+    [0x33,"Junior high schools","中学校",ONOFF],
+  ]],
+  ["Driver assist", [
+    [0x22,"Front car departure warning","前車発車警告",ONOFF],
+    [0x23,"Following distance warning (above)","車間距離保持警告",SPEED],
+    [0x24,"Lane departure warning (above)","車線逸脱警告",SPEED],
+    [0x25,"Warning sound","警告音",ONOFF],
+  ]],
+  ["Parking mode (needs the constant-power cord)", [
+    [0x1f,"Parking mode","パーキングモード",["Continuous","Motion","Continuous + Event","Motion + Event","Off"]],
+    [0x20,"Parking G-sensor sensitivity","パーキングモード感度",SENS],
+  ]],
+  ["Image quality", [
+    [0x10,"Image mode","画像モード設定",["High quality","Standard","Long recording","Custom"]],
+  ]],
+];
+
+// Factory default (byte value) and plain-English explanation for each offset.
+const INFO = {
+  0x15: [3, "How the front camera handles light. HDR balances very bright and dark areas; Night Vision brightens dark scenes; the numbered modes combine both. The rear camera is always HDR."],
+  0x1e: [1, "Continuous saves 1-minute files. Adding Event also saves a protected clip when an impact is detected, from 5 seconds before to 20 seconds after. When a folder is full, its oldest files are overwritten."],
+  0x18: [4, "How strong an impact must be to save an event clip. Higher numbers react to smaller bumps; lower numbers only to hard hits."],
+  0x17: [0, "Records sound inside the car together with the video."],
+  0x1d: [0, "Stamps date, time, GPS position and speed onto the recorded video."],
+  0x21: [0, "Uses GPS to get your position, for recording and display."],
+  0x29: [0, "What the unit’s own display shows. The manual lists it as a display setting, separate from recording. “All off” also turns off the LED and voice. The on-screen quick-record button does not work while the screen is off."],
+  0x2a: [0, "Status and button icons over the picture. With icons off, tap the screen to open the menu; the on-screen quick-record button is not available."],
+  0x26: [0, "How the rear camera appears on the display: as a small window, as the large picture with the front camera small, hidden, or as the main picture."],
+  0x27: [0, "Brightness of the display."],
+  0x28: [0, "Dims the display automatically at night: 18:00 to 5:00 from April to October, 17:00 to 6:00 from November to March."],
+  0x1c: [0, "Spoken announcements from the unit."],
+  0x16: [1, "Loudness of the unit's sounds and voice."],
+  0x2c: [1, "Sends the camera picture to an external monitor. The on-screen quick-record button does not work while this is on."],
+  0x34: [0, "Announces fixed speed-enforcement camera locations."],
+  0x2e: [0, "Announces highway places where wrong-way driving is likely."],
+  0x2f: [0, "Announces 30 km/h residential zones. Only when driving at 80 km/h or less."],
+  0x30: [0, "Announces areas with many accidents (ordinary roads up to 80 km/h, highways from 80 km/h)."],
+  0x31: [0, "Announces roads with many accidents (ordinary roads up to 80 km/h, highways from 80 km/h)."],
+  0x32: [1, "Announces nearby elementary schools. Only when driving at 80 km/h or less."],
+  0x33: [1, "Announces nearby junior high schools. Only when driving at 80 km/h or less."],
+  0x22: [1, "Alerts you when you are stopped and the car ahead drives off."],
+  0x23: [7, "Warns when you are too close to the car ahead while driving above the chosen speed."],
+  0x24: [7, "Warns when you drift out of your lane while driving above the chosen speed."],
+  0x25: [0, "Sound for the driver-assist warnings."],
+  0x1f: [2, "What is recorded after the engine is off. Motion records when the camera sees movement; Event saves a 25-second clip on impact. Parking video is recorded at reduced quality."],
+  0x20: [4, "Impact sensitivity while parked. Higher numbers react to smaller bumps."],
+  0x10: [0, "Picture size and quality, which also decides how much video fits on the card. Read only here: change it on the camera, and copy your recordings off first, because changing it formats the card."],
+};
+const SECTION_NOTES = {
+  "GPS alerts (Japan database)": "These use the unit's built-in database of places in Japan. Repeated points of the same type in a row are skipped.",
+  "Driver assist": "Front camera only. Calibrate it on the camera first (vehicle type, horizon, hood). It can miss or false-alarm at night or in bad weather, so treat it as a hint only.",
+};
+const READ_ONLY = new Set([0x10]);
+
+// Japanese option labels as the camera shows them, in byte-value order.
+const JA_GROUPS = ["録画","画面と音","GPSおしらせ機能","安全運転支援機能","パーキングモード","画像モード"];
+const JA_OPTIONS = {
+  0x15: ["ノーマル","HDR","ナイトビジョン","HDR+ナイトビジョン 1","HDR+ナイトビジョン 2","HDR+ナイトビジョン 3"],
+  0x1e: ["常時","常時＋イベント"],
+  0x29: ["オン","オン 時計","オン 速度","オフ","オールオフ"],
+  0x26: ["オン","オン 優先","オフ","メイン"],
+  0x1f: ["オン 常時","オン モーション","オン 常時＋イベント","オン モーション＋イベント","オフ"],
+  0x10: ["高画質","標準","長時間","カスタム"],
+};
+
+const $ = id => document.getElementById(id);
+let original = null, edited = null, saved = null, beforeReset = null;
+
+function el(tag, props, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+const ja = text => el("span", {lang: "ja", textContent: text});
+const rows = () => GROUPS.flatMap(([, list]) => list);
+const label = (options, value) => options[value] ?? `Unrecognised value ${value}`;
+const same = (a, b) => a.every((v, i) => v === b[i]);
+const say = text => { $("status").textContent = text; };
+
+function validate(bytes) {
+  if (bytes.length !== 64) return "That is not a settings file, which is exactly 64 bytes. Choose __SYSTEM.CFG from the top folder of the card.";
+  const header = String.fromCharCode(...bytes.slice(0, 16)).replace(/\0+$/, "");
+  return header === "CSD-790FHG" ? "" : "That file is for a different model, so it was not opened. This page only edits CSD-790FHG files.";
+}
+
+function set(off, value) {
+  edited[off] = value;
+  beforeReset = null;
+  update();
+  say(summary());
+}
+
+function control(off, name, options) {
+  if (options === ONOFF) {
+    const set_ = el("fieldset", {id: "s" + off}, el("legend", {className: "visually-hidden", textContent: name}));
+    ["オン", "オフ"].forEach((japanese, value) => {
+      const radio = el("input", {type: "radio", name: "o" + off, value, onchange: () => set(off, value)});
+      set_.append(el("label", {}, radio, options[value], el("small", {lang: "ja", textContent: japanese})));
+    });
+    return set_;
+  }
+  const select = el("select", {id: "s" + off, name: "o" + off, autocomplete: "off", disabled: READ_ONLY.has(off)});
+  select.setAttribute("aria-label", name);
+  options.forEach((text, value) => {
+    select.append(el("option", {value, textContent: text}));
+  });
+  // Keep a value we don't recognise (e.g. a custom G-sensor setting) selectable.
+  if (original[off] >= options.length)
+    select.append(el("option", {value: original[off], textContent: label(options, original[off])}));
+  select.onchange = () => set(off, Number(select.value));
+  return select;
+}
+
+function render() {
+  const root = $("settings"), index = document.querySelector("nav ul");
+  root.replaceChildren(); index.replaceChildren();
+  GROUPS.forEach(([title, list], i) => {
+    const id = "g" + i, plain = title.replace(/ \(.*/, "");
+    index.append(el("li", {}, el("a", {href: "#" + id}, plain, el("b", {id: "n" + i}))));
+    const section = el("section", {id}, el("div", {className: "sign"}, ja(JA_GROUPS[i]), el("h2", {textContent: title})));
+    if (SECTION_NOTES[title]) section.append(el("p", {textContent: SECTION_NOTES[title]}));
+    for (const [off, name, japanese, options] of list) {
+      const [factory, help] = INFO[off];
+      const reset = el("button", {type: "button", className: "link", id: "d" + off, textContent: "Use factory value"});
+      reset.setAttribute("aria-label", "Use factory value for " + name);
+      reset.onclick = () => { set(off, factory); $("s" + off).closest(".row").querySelector("select,input:checked").focus(); };
+      section.append(el("div", {className: "row", id: "r" + off},
+        el("h3", {className: "name"}, name, ja(japanese)),
+        el("p", {className: "help", textContent: help}),
+        el("div", {className: "meta"}, el("small", {textContent: `Factory: ${options[factory]}`}),
+          el("small", {id: "w" + off}), ...(READ_ONLY.has(off) ? [] : [reset])),
+        el("div", {className: "control"}, control(off, name, options),
+          ...(JA_OPTIONS[off] ? [el("small", {id: "j" + off, className: "shown", lang: "ja"})] : []))));
+    }
+    root.append(section);
+  });
+  update();
+}
+
+function preview() {
+  const screen = edited[0x29], rear = edited[0x26], live = screen === 0;
+  $("front").style.display = live && rear !== 3 ? "" : "none";
+  $("rear").style.display = live && rear !== 2 ? "" : "none";
+  $("front").setAttribute("class", rear === 1 ? "inset" : "");
+  $("rear").setAttribute("class", rear === 1 || rear === 3 ? "" : "inset");
+  const words = [null, ["12:34", "Clock"], ["48", "km/h"], ["", "Screen not shown"], ["", "All off: screen, LED and voice"]][screen];
+  $("big").replaceChildren(...(words ? [words[0], el("small", {textContent: words[1]})] : []));
+  $("icons").style.display = screen < 3 && edited[0x2a] === 0 ? "" : "none";
+  $("screen").style.filter = `brightness(${[1, .9, .8, .7][edited[0x27]] ?? 1})`;
+  const text = `Camera screen: ${["camera picture", "clock", "current speed", "nothing shown", "nothing shown, LED and voice off"][screen] ?? "unrecognised setting"}.`;
+  $("caption").textContent = text;
+  $("screen").setAttribute("aria-label", text);
+}
+
+const changedCount = () => rows().filter(([off]) => edited[off] !== original[off]).length;
+const summary = () => {
+  const n = changedCount();
+  return n ? `${n} change${n > 1 ? "s" : ""} to save` : "No changes yet";
+};
+
+function update() {
+  GROUPS.forEach(([, list], i) => {
+    const n = list.filter(([off]) => edited[off] !== original[off]).length;
+    $("n" + i).textContent = n || "";
+    $("n" + i).hidden = !n;
+  });
+  let offFactory = 0;
+  for (const [off, , , options] of rows()) {
+    const value = edited[off], changed = value !== original[off];
+    $("r" + off).classList.toggle("changed", changed);
+    $("w" + off).textContent = changed ? `Was: ${label(options, original[off])}` : "";
+    if (options === ONOFF)
+      for (const radio of $("s" + off).querySelectorAll("input")) radio.checked = Number(radio.value) === value;
+    else $("s" + off).value = value;
+    if (JA_OPTIONS[off]) $("j" + off).textContent = JA_OPTIONS[off][value] ? "カメラ表示: " + JA_OPTIONS[off][value] : "";
+    const differs = value !== INFO[off][0] && !READ_ONLY.has(off);
+    if ($("d" + off)) $("d" + off).hidden = !differs;
+    offFactory += differs;
+  }
+  $("download").disabled = $("revert").disabled = !changedCount();
+  $("reset").disabled = !offFactory;
+  $("unreset").hidden = !beforeReset;
+  preview();
+}
+
+async function load(file) {
+  if (!file) return;
+  if (file.size !== 64) { $("error").textContent = validate({length: file.size}); return; }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const problem = validate(bytes);
+  $("error").textContent = problem;
+  if (problem) return;                 // keep whatever was already open
+  if (edited && !same(edited, saved) && !confirm("Discard your unsaved changes and open this file?")) return;
+  original = bytes;
+  edited = bytes.slice();              // bytes we don't map are carried over untouched
+  saved = bytes.slice();
+  beforeReset = null;
+  $("start").hidden = true;
+  $("editor").hidden = false;
+  render();
+  say("File opened. " + summary() + ".");
+}
+
+$("another").onclick = () => $("file").click();
+$("file").onchange = event => { load(event.target.files[0]); event.target.value = ""; };
+for (const type of ["dragover", "dragleave", "drop"])
+  addEventListener(type, event => {
+    event.preventDefault();            // never let a dropped file replace the page
+    document.body.classList.toggle("over", type === "dragover");
+    if (type === "drop") load(event.dataTransfer.files[0]);
+  });
+addEventListener("beforeunload", event => { if (edited && !same(edited, saved)) event.preventDefault(); });
+
+$("revert").onclick = () => { edited = original.slice(); beforeReset = null; update(); say("Changes undone."); };
+$("reset").onclick = () => {
+  const before = edited.slice();
+  for (const [off] of rows()) if (!READ_ONLY.has(off)) edited[off] = INFO[off][0];
+  beforeReset = before;
+  update();
+  say(`All set to factory values. ${summary()}.`);
+};
+$("unreset").onclick = () => { edited = beforeReset; beforeReset = null; update(); say(`Your values are back. ${summary()}.`); $("reset").focus(); };
+$("download").onclick = () => {
+  const url = URL.createObjectURL(new Blob([edited], {type: "application/octet-stream"}));
+  el("a", {href: url, download: "__SYSTEM.CFG"}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saved = edited.slice();
+  say("Download started. Now copy the file to the card.");
+};
+</script>
+</body>
+</html>
