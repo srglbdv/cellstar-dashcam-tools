@@ -57,7 +57,7 @@ function fillDays() {
   $("day").value = days.includes(chosen) ? chosen : "all";
 }
 function applyFilter() {
-  const day = $("day").value, type = $("type").value, shown = new Map();
+  const day = $("day").value, type = document.querySelector("#type :checked").value, shown = new Map();
   for (const c of clips) {
     c.li.hidden = !((day === "all" || dayOf(c) === day) && (type === "all" || c.group === type));
     shown.set(c.group, (shown.get(c.group) || 0) + (c.li.hidden ? 0 : 1));
@@ -78,7 +78,7 @@ function stepClip(direction) {
 function showDates(c) { c.labelNode.textContent = labelOf(c); c.noteNode.textContent = noteOf(c); c.noteNode.hidden = !noteOf(c); }
 function openList(open) { $("side").classList.toggle("expanded", open); $("listToggle").setAttribute("aria-expanded", open); }
 async function addFiles(list) {
-  const found = [...list].filter(f => /\.avi$/i.test(f.name) && !f.name.startsWith("."));
+  const found = [...list]; // the callers pick out the recordings
   if (!found.length) { notice($("viewError"), () => tr("rec.noVideo")); return; }
   notice($("viewError"), null);
   const id = ++listId;
@@ -108,7 +108,7 @@ async function addFiles(list) {
     }
     nav.append(h, ul);
   }
-  $("type").value = "all"; fillDays(); applyFilter();
+  document.querySelector('#type [value="all"]').checked = true; fillDays(); applyFilter();
   openList(window.matchMedia("(max-width:860px)").matches);
 }
 

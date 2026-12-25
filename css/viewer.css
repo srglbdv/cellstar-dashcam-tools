@@ -160,6 +160,17 @@
   #filters { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
   #filters select { width:100%; }
   #none { padding:8px 0; }
+  /* the date is a drop-down with a calendar; the types are one-tap buttons */
+  .date { position:relative; }
+  .date svg { position:absolute; left:12px; top:50%; width:18px; height:18px; margin-top:-9px; fill:var(--action); pointer-events:none; }
+  .date select { padding-left:40px; }
+  .chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; padding:0; border:0; min-width:0; }
+  .chips label { position:relative; display:grid; }
+  .chips input { position:absolute; opacity:0; width:1px; height:1px; }
+  .chips span { display:flex; align-items:center; justify-content:center; min-height:36px; padding:2px 8px; text-align:center; line-height:1.25; border:1px solid var(--line); border-radius:999px;
+    font-size:.8125rem; font-weight:700; color:var(--muted); cursor:pointer; }
+  .chips :checked + span { background:var(--action); border-color:var(--action); color:var(--on-action); }
+  .chips :focus-visible + span { outline:3px solid var(--action); outline-offset:2px; }
   @media (max-width:860px) { #filters { display:none; margin:8px 0 0; } #side.expanded #filters { display:flex; } }
   /* click the minimap to enlarge it, click again to shrink it */
   #zoomMap { position:absolute; inset:0; padding:0; border:0; background:none; color:inherit; border-radius:50%; cursor:zoom-in; touch-action:manipulation; }

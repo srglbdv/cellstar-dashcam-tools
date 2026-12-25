@@ -100,10 +100,17 @@
       <div class="bar"><h2 data-i18n="rec.title">Записи</h2></div>
       <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span id="currentName">Выберите запись</span><small data-i18n="rec.all">Все записи</small></button>
       <div id="filters">
-        <select id="day" aria-label="Показать записи за эту дату" data-i18n-label="rec.dayLabel"></select>
-        <select id="type" aria-label="Показать записи этого типа" data-i18n-label="rec.typeLabel">
-          <option value="all" data-i18n="rec.allTypes">Все типы</option><option value="Event" data-i18n="group.Event">События</option><option value="Continuous" data-i18n="group.Continuous">Постоянная запись</option><option value="Parking" data-i18n="group.Parking">Парковка</option>
-        </select>
+        <div class="date">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z"/></svg>
+          <select id="day" aria-label="Показать записи за эту дату" data-i18n-label="rec.dayLabel"></select>
+        </div>
+        <fieldset id="type" class="chips">
+          <legend class="visually-hidden" data-i18n="rec.typeLabel">Показать записи этого типа</legend>
+          <label><input type="radio" name="type" value="all" checked><span data-i18n="rec.allTypes">Все типы</span></label>
+          <label><input type="radio" name="type" value="Event"><span data-i18n="group.Event">События</span></label>
+          <label><input type="radio" name="type" value="Continuous"><span data-i18n="group.Continuous">Постоянная запись</span></label>
+          <label><input type="radio" name="type" value="Parking"><span data-i18n="group.Parking">Парковка</span></label>
+        </fieldset>
         <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">Подходящих записей нет.</p>
       </div>
       <nav id="list" aria-label="Записи" data-i18n-label="rec.title"></nav>

@@ -100,10 +100,17 @@
       <div class="bar"><h2 data-i18n="rec.title">{{rec.title}}</h2></div>
       <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span id="currentName">{{rec.choose}}</span><small data-i18n="rec.all">{{rec.all}}</small></button>
       <div id="filters">
-        <select id="day" aria-label="{{rec.dayLabel}}" data-i18n-label="rec.dayLabel"></select>
-        <select id="type" aria-label="{{rec.typeLabel}}" data-i18n-label="rec.typeLabel">
-          <option value="all" data-i18n="rec.allTypes">{{rec.allTypes}}</option><option value="Event" data-i18n="group.Event">{{group.Event}}</option><option value="Continuous" data-i18n="group.Continuous">{{group.Continuous}}</option><option value="Parking" data-i18n="group.Parking">{{group.Parking}}</option>
-        </select>
+        <div class="date">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z"/></svg>
+          <select id="day" aria-label="{{rec.dayLabel}}" data-i18n-label="rec.dayLabel"></select>
+        </div>
+        <fieldset id="type" class="chips">
+          <legend class="visually-hidden" data-i18n="rec.typeLabel">{{rec.typeLabel}}</legend>
+          <label><input type="radio" name="type" value="all" checked><span data-i18n="rec.allTypes">{{rec.allTypes}}</span></label>
+          <label><input type="radio" name="type" value="Event"><span data-i18n="group.Event">{{group.Event}}</span></label>
+          <label><input type="radio" name="type" value="Continuous"><span data-i18n="group.Continuous">{{group.Continuous}}</span></label>
+          <label><input type="radio" name="type" value="Parking"><span data-i18n="group.Parking">{{group.Parking}}</span></label>
+        </fieldset>
         <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">{{rec.noMatch}}</p>
       </div>
       <nav id="list" aria-label="{{rec.title}}" data-i18n-label="rec.title"></nav>

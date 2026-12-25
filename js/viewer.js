@@ -90,6 +90,12 @@ $("resetView").onclick = () => {
 };
 applySettings();
 
+// On narrow screens the viewing choices go below everything, so the video comes sooner.
+const narrow = matchMedia("(max-width:860px)");
+const placePrefs = () => $(narrow.matches ? "app" : "side").append($("viewPrefs"));
+narrow.addEventListener("change", placePrefs);
+placePrefs();
+
 /* ---------- enlarged map ---------- */
 let openedByKey = false;
 function labelMap(big) {

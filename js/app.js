@@ -108,16 +108,30 @@ async function openCard(list) {
   if (document.body.dataset.view === "home") $("homeTitle").focus();
 }
 
+// A recording starts "RIFF....AVI ". Phones do not always hand a file over under its own name.
+async function isAVI(file) {
+  try {
+    const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+    return head.startsWith("RIFF") && head.endsWith("AVI ");
+  } catch { return false; }
+}
+
 // Loose files: each kind goes to its own view and leaves the other alone.
 async function openFiles(list) {
   const files = [...list];
   if (!files.length) return;
-  const videos = files.filter(isVideo), config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name));
+  // by name first, then by contents: a settings file is exactly 64 bytes
+  const config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name)) || files.find(f => f.size === 64);
+  const others = files.filter(f => f !== config && !f.name.startsWith("."));
+  const avi = await Promise.all(others.map(async f => isVideo(f) || await isAVI(f)));
+  const videos = others.filter((f, i) => avi[i]);
   if (config) await CameraSettings.load(config);
   if (videos.length) await addFiles(videos);
   if (!config && !videos.length) {
     const view = document.body.dataset.view;
-    notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr("home.wrongFiles"));
+    // say what arrived: on a phone that is often not what was tapped
+    const names = files.slice(0, 3).map(f => `${f.name || "?"} (${f.size})`).join(", ");
+    notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr("home.wrongFiles", { names }));
     return;
   }
   notice($("homeError"), null);

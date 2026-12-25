@@ -35,7 +35,7 @@ I18N.en = {
 "home.count": {"one": "{n} recording", "other": "{n} recordings"},
 "home.range": "{first} to {last}",
 "home.nothing": "No recordings or settings file were found there. Choose the top folder of the card.",
-"home.wrongFiles": "Choose AVI recordings or the __SYSTEM.CFG file.",
+"home.wrongFiles": "Choose AVI recordings or the __SYSTEM.CFG file. The page received: {names}.",
 
 "about.title": "Supported cameras",
 "about.text": "Each model has its own page with its settings and what works. The settings editor only opens files from the models listed here.",
