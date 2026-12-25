@@ -131,7 +131,9 @@ async function openFiles(list) {
     const view = document.body.dataset.view;
     // say what arrived: on a phone that is often not what was tapped
     const names = files.slice(0, 3).map(f => `${f.name || "?"} (${f.size})`).join(", ");
-    notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr("home.wrongFiles", { names }));
+    // the camera keeps room for future files under .TMP names
+    const empty = files.every(f => /\.tmp$/i.test(f.name));
+    notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr(empty ? "home.emptySlot" : "home.wrongFiles", { names }));
     return;
   }
   notice($("homeError"), null);
