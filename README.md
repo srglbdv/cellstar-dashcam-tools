@@ -55,7 +55,7 @@ The published files are plain HTML, CSS and JavaScript.
 
 ## Changing the app
 
-The `index.html` files and `sitemap.xml` are generated. Edit the sources, then run `python3 tools/build.py`.
+The `index.html` files are generated. Edit the sources, then run `python3 tools/build.py`.
 
 | What | Where |
 |---|---|
@@ -64,7 +64,7 @@ The `index.html` files and `sitemap.xml` are generated. Edit the sources, then r
 | Visible text | `js/lang/en.js`, `js/lang/ru.js` |
 | Camera models | `js/cameras/`, one file per model |
 
-**Adding a camera:** add its file in `js/cameras/` (name, firmware, features, summary, settings positions) and the names of any new settings in the language files, then build. Its pages, its entry in the camera list and the sitemap follow from that file. Add a model only after testing it on files from that camera.
+**Adding a camera:** add its file in `js/cameras/` (name, firmware, features, summary, settings positions) and the names of any new settings in the language files, then build. Its pages and its entry in the camera list follow from that file. Add a model only after testing it on files from that camera.
 
 ## Compatibility
 

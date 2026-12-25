@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the app pages, one page per camera and sitemap.xml, from src/ and the data files.
+"""Writes the app pages and one page per camera, from src/ and the data files.
 
 Run it after changing a template, a language file or a camera profile:
     python3 tools/build.py
@@ -105,7 +105,6 @@ def main():
         if missing:
             raise SystemExit(f"{code}: keys differ from English: {sorted(missing)}")
 
-    pages = [""] + [camera["header"].lower() + "/" for camera in cameras]
     for code, folder in LANGUAGES.items():
         words = text[code]
         base = "../" if folder else ""
@@ -123,18 +122,7 @@ def main():
         for camera in cameras:
             write(ROOT / folder / camera["header"].lower() / "index.html", model_page(camera, code, text, model_template))
 
-    urls = ""
-    for page in pages:
-        alternates = "".join(
-            f'\n    <xhtml:link rel="alternate" hreflang="{code}" href="{SITE}{folder}{page}"/>'
-            for code, folder in LANGUAGES.items())
-        urls += "".join(f"\n  <url>\n    <loc>{SITE}{folder}{page}</loc>{alternates}\n  </url>"
-                        for folder in LANGUAGES.values())
-    write(ROOT / "sitemap.xml",
-          '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-          f"{urls}\n</urlset>\n")
-    print(f"Built {len(pages) * len(LANGUAGES)} pages and sitemap.xml")
+    print(f"Built {(1 + len(cameras)) * len(LANGUAGES)} pages")
 
 
 if __name__ == "__main__":
