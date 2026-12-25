@@ -1,0 +1,24 @@
+/* a camera's own page: text to read, no app */
+.page { display:flex; flex-direction:column; gap:var(--gap); max-width:1080px; }
+.page h1 { font-size:clamp(1.5rem,1.1rem + 2vw,2.25rem); font-weight:800; }
+.page h2 { font-size:1.25rem; }
+.page section { display:flex; flex-direction:column; gap:12px; padding-top:var(--gap); border-top:1px solid var(--line); }
+.page p, .page li { max-width:75ch; }
+.page .btn { align-self:flex-start; text-decoration:none; }
+.page ol, .page ul { margin:0; padding-left:1.25em; }
+.page h3 { font-size:1rem; margin-top:8px; }
+.page h3 span { font-weight:400; color:var(--muted); margin-left:8px; }
+.page table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.875rem; }
+.page th, .page td { padding:10px 12px 10px 0; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; overflow-wrap:break-word; }
+.page th:first-child { width:52%; }
+.page th:nth-child(2) { width:30%; }
+.page td b, .page td small { display:block; }
+.page td small { color:var(--muted); font-size:.8125rem; }
+@media (max-width:700px) {
+  .page thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .page table, .page tbody, .page tr, .page td { display:block; }
+  .page tr { padding:10px 0; border-bottom:1px solid var(--line); }
+  .page td { border:0; padding:4px 0; }
+  .page td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); }
+  .page .btn { align-self:stretch; }
+}

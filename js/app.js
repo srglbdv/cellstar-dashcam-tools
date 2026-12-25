@@ -1,0 +1,154 @@
+"use strict";
+/* ---------- views ---------- */
+const VIEWS = ["home", "recordings", "settings"];
+function show() {
+  const name = location.hash.slice(1) || "home";
+  if (!VIEWS.includes(name)) return; // an anchor inside the current view
+  if (name !== "recordings") { $("mapDialog").close(); if (master) master.video.pause(); }
+  document.body.dataset.view = name;
+  for (const view of VIEWS) $("view-" + view).hidden = view !== name;
+  for (const link of document.querySelectorAll(".views a"))
+    link.toggleAttribute("aria-current", link.dataset.to === name);
+  scrollTo(0, 0);
+  if (name === "recordings") drawCharts(); // sizes are only known while visible
+  if (name === "home") status();
+}
+addEventListener("hashchange", show);
+
+/* ---------- language ---------- */
+// English lives at the site's root and Russian in ru/. Switching keeps the opened card:
+// the words change in place and only the address moves.
+const ROOT = new URL(document.documentElement.dataset.root, location.href);
+const fromDisk = location.protocol === "file:";
+const addressOf = code => new URL((code === "en" ? "" : code + "/") + (fromDisk ? "index.html" : ""), ROOT).href;
+function languageLinks() {
+  for (const link of document.querySelectorAll("[data-lang]")) {
+    link.href = addressOf(link.dataset.lang) + location.hash;
+    link.toggleAttribute("aria-current", link.dataset.lang === lang);
+  }
+}
+function useLanguage(code) {
+  setLanguage(code);
+  // A page opened from disk may not change its address, which is fine.
+  if (!fromDisk) history.replaceState(null, "", addressOf(code) + location.hash);
+  languageLinks();
+}
+for (const link of document.querySelectorAll("[data-lang]"))
+  link.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // opening in a new tab
+    e.preventDefault();
+    remember("lang", link.dataset.lang);
+    useLanguage(link.dataset.lang);
+  };
+languageHooks.push(status);
+addEventListener("hashchange", languageLinks);
+
+/* ---------- opening files ---------- */
+const isVideo = f => /\.avi$/i.test(f.name) && !f.name.startsWith(".");
+const depth = f => (f.webkitRelativePath || f.name).split("/").length;
+// The card keeps __SYSTEM.CFG in its top folder, so the least deeply nested one wins.
+const findSettings = files => files.filter(f => f.name.toUpperCase() === "__SYSTEM.CFG").sort((a, b) => depth(a) - depth(b))[0];
+
+let cardName = "", version = null;
+// VERSION.TXT on the card starts with the model and its firmware, e.g. "CSD-790FHG V0.4.4".
+async function readVersion(files) {
+  const file = files.filter(f => f.name.toUpperCase() === "VERSION.TXT").sort((a, b) => depth(a) - depth(b))[0];
+  if (!file) return null;
+  const found = /^(\S+) V([\d.]+)/.exec(await file.slice(0, 64).text().catch(() => ""));
+  return found && { model: found[1], firmware: found[2] };
+}
+// Says which camera the settings file belongs to.
+function showCamera() {
+  const model = CameraSettings.model();
+  $("camera").hidden = !model;
+  if (!model) return;
+  const firmware = version && version.model === model ? ", " + tr("home.firmware", { version: version.firmware }) : "";
+  $("cameraName").textContent = "Cellstar " + model + firmware;
+  $("cameraPage").href = model.toLowerCase() + (fromDisk ? "/index.html" : "/");
+}
+// A tile is a link only when there is something behind it.
+function setTile(id, ready, href) {
+  if (ready) $(id).setAttribute("href", href); else $(id).removeAttribute("href");
+  $(id).querySelector("em").hidden = !ready;
+}
+function status() {
+  const count = clips.length, config = CameraSettings.isOpen(), open = !!count || config;
+  $("homeStart").hidden = $("homeLead").hidden = open;
+  $("homeOpen").hidden = !open;
+  $("homeTitle").textContent = tr(open ? "home.titleOpen" : "home.title");
+  $("cardName").textContent = cardName || tr("home.yourFiles");
+
+  const days = clips.map(dayOf).filter(Boolean).sort(), first = days[0], last = days[days.length - 1];
+  const range = !first ? "" : first === last ? `, ${first}` : `, ${tr("home.range", { first, last })}`;
+  $("recStatus").textContent = count ? tr("home.count", { n: count }) + range : tr("home.noneOpened");
+  $("cfgStatus").textContent = tr(!config ? "home.noCfg" : CameraSettings.unsaved() ? "home.unsaved" : "home.cfgReady");
+  setTile("recTile", count, "#recordings");
+  setTile("cfgTile", config, "#settings");
+
+  showCamera();
+  $("recBadge").hidden = !count; $("recBadge").textContent = count;
+  $("cfgBadge").hidden = !config;
+}
+
+// A whole card: it replaces whatever was open before.
+async function openCard(list) {
+  const files = [...list];
+  if (!files.length) return;
+  const videos = files.filter(isVideo), config = findSettings(files);
+  const problem = videos.length || config ? null : () => tr("home.nothing");
+  notice($("homeError"), problem);
+  if (problem) return;
+  if (!CameraSettings.close()) return;
+  version = await readVersion(files);
+  // A settings file that is refused says why here too, naming the camera it came from.
+  if (config && !await CameraSettings.load(config)) notice($("homeError"), messages.get($("cfgError")));
+  if (videos.length) await addFiles(videos); else clearRecordings();
+  cardName = (files[0].webkitRelativePath || "").split("/")[0];
+  status();
+  if (document.body.dataset.view === "home") $("homeTitle").focus();
+}
+
+// Loose files: each kind goes to its own view and leaves the other alone.
+async function openFiles(list) {
+  const files = [...list];
+  if (!files.length) return;
+  const videos = files.filter(isVideo), config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name));
+  if (config) await CameraSettings.load(config);
+  if (videos.length) await addFiles(videos);
+  if (!config && !videos.length) {
+    const view = document.body.dataset.view;
+    notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr("home.wrongFiles"));
+    return;
+  }
+  notice($("homeError"), null);
+  status();
+  if (document.body.dataset.view === "home") location.hash = videos.length ? "recordings" : "settings";
+}
+
+const picked = handler => e => { handler(e.target.files); e.target.value = ""; };
+$("closeCard").onclick = () => {
+  if (!CameraSettings.close()) return;
+  clearRecordings();
+  cardName = ""; version = null; notice($("homeError"), null);
+  status();
+  $("card").focus();
+};
+for (const id of ["card", "card2", "folder", "folder2"]) $(id).onchange = picked(openCard);
+for (const id of ["files", "files2", "cfgFile"]) $(id).onchange = picked(openFiles);
+
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
+addEventListener("drop", e => {
+  e.preventDefault(); // never let a dropped file replace the page
+  document.body.classList.remove("over");
+  openFiles(e.dataTransfer.files);
+});
+
+document.querySelector(".skip").onclick = e => { e.preventDefault(); $("main").focus(); };
+
+notice($("title"), () => tr("player.none"));
+notice($("currentName"), () => tr("rec.choose"));
+placeholder("player.chooseDot");
+// The root page follows the language picked earlier; /ru/ is always Russian.
+if (lang === "en" && prefs.lang === "ru") useLanguage("ru"); else languageLinks();
+show();

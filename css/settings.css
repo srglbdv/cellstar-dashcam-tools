@@ -1,0 +1,86 @@
+/* Camera settings view */
+  #view-settings p { margin:8px 0; }
+  #view-settings ol:not(.steps) { margin:16px 0; }
+  #view-settings code { font-size:.95em; overflow-wrap:anywhere; }
+  #view-settings small { color:var(--muted); }
+  #view-settings .btn { white-space:normal; text-align:center; }
+  #view-settings .link { font:inherit; font-size:.9rem; background:none; border:0; padding:4px 0; min-height:28px; color:var(--action); text-decoration:underline; cursor:pointer; }
+  #view-settings .drop { cursor:pointer; touch-action:manipulation; gap:14px; }
+  #view-settings .drop:hover { border-color:var(--action); }
+  #view-settings input[type="file"]:focus-visible + .drop { outline:3px solid var(--action); outline-offset:3px; }
+  #view-settings .sd { fill:var(--sign); } #view-settings .pins { stroke:var(--changed); stroke-width:8; stroke-linecap:round; }
+  #view-settings .drop text { fill:#17201C; font:700 12px ui-monospace,Menlo,monospace; }
+  #view-settings select { width:100%; font-size:.9375rem; padding:0 30px 0 10px; background-position:right 15px center,right 10px center; }
+  #view-settings #icons .rec { left:6px; top:6px; color:#ff8080; }
+  #view-settings #icons .gps { left:68px; top:6px; }
+  #view-settings #icons .menu { right:6px; bottom:6px; }
+  #view-settings .steps { list-style:none; counter-reset:step; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:28px 0 0; padding:0; }
+  #view-settings .steps li { counter-increment:step; border-top:3px solid var(--sign); padding-top:10px; }
+  #view-settings .steps b { display:block; font-size:1.05rem; }
+  #view-settings .steps b::before { content:counter(step) ". "; }
+  @media (max-width:640px) { #view-settings .steps { grid-template-columns:1fr; gap:14px; } }
+
+  
+  #view-settings #editor { display:grid; grid-template-columns:var(--side) minmax(0,1fr); gap:var(--gap); align-items:start; }
+  #view-settings aside { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; padding:0 6px; margin:0 -6px; }
+  #view-settings #unit { background:#101412; border-radius:18px; padding:10px; }
+  #view-settings #screen { position:relative; aspect-ratio:16/9; border-radius:6px; overflow:hidden; background:#000; color:#fff; }
+  #view-settings #screen svg { position:absolute; inset:0; width:100%; height:100%; }
+  #view-settings #screen .inset { inset:6% 4% auto auto; width:32%; height:32%; border:2px solid #fff; border-radius:3px; z-index:1; }
+  #view-settings #big { position:absolute; inset:0; display:grid; place-content:center; text-align:center; padding:8px; font-size:2.6rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  #view-settings #big small { display:block; font-size:.9rem; font-weight:400; color:#bbb; }
+  #view-settings #icons span { position:absolute; z-index:2; background:#000b; border-radius:4px; padding:1px 7px; font-size:.7rem; font-weight:700; }
+  #view-settings #caption { font-size:.9rem; }
+  #view-settings #groups ul { list-style:none; margin:12px 0; padding:0; border-top:1px solid var(--line); }
+  #view-settings #groups a { display:flex; justify-content:space-between; gap:8px; min-height:40px; align-items:center; color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
+  #view-settings #groups a:hover { color:var(--action); text-decoration:underline; }
+  #view-settings #groups b { font-size:.8rem; background:var(--changed); color:#17201C; border-radius:999px; padding:0 8px; }
+  #view-settings .actions { display:grid; gap:8px; grid-template-columns:1fr 1fr; }
+  #view-settings .actions #download { grid-column:1 / -1; }
+  #view-settings .actions .quiet { padding:0 8px; font-size:.86rem; line-height:1.2; }
+  #view-settings #status { font-size:.95rem; min-height:1.55em; }
+  #view-settings .note { background:var(--alert-bg); color:var(--alert); border-radius:4px; padding:10px 12px; }
+
+  #view-settings section { margin:0 0 36px; }
+  #view-settings .row { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:4px 24px; padding:18px 12px; border-bottom:1px solid var(--line); border-left:6px solid transparent; }
+  #view-settings .row.changed { background:var(--changed-bg); border-left-color:var(--changed); }
+  #view-settings .name { grid-column:1; margin:0; font-weight:800; font-size:1.05rem; }
+  #view-settings .name [lang="ja"] { display:block; font-weight:400; font-size:.92rem; color:var(--muted); }
+  #view-settings .help, #view-settings .meta { grid-column:1; }
+  #view-settings .help { margin:0; max-width:60ch; font-size:.93rem; }
+  #view-settings .meta { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; }
+  #view-settings .control { grid-column:2; grid-row:1 / span 3; min-width:0; }
+  #view-settings .shown { display:block; margin-top:4px; }
+  #view-settings fieldset { border:0; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; }
+  #view-settings fieldset label { position:relative; display:grid; place-content:center; text-align:center; min-height:48px; line-height:1.2; cursor:pointer; background:var(--surface); border:1px solid var(--control); touch-action:manipulation; }
+  #view-settings fieldset label:first-of-type { border-radius:4px 0 0 4px; } #view-settings fieldset label:last-of-type { border-radius:0 4px 4px 0; border-left:0; }
+  #view-settings fieldset small { display:block; color:inherit; font-size:.75rem; }
+  #view-settings fieldset input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  #view-settings fieldset label:has(:checked) { background:var(--action); color:var(--on-action); border-color:var(--action); font-weight:800; }
+  #view-settings fieldset label:has(:focus-visible) { outline:3px solid var(--action); outline-offset:3px; z-index:1; }
+
+  @media (max-width:860px) {
+    html:has([data-view="settings"]) { scroll-padding-bottom:180px; }
+    #view-settings #editor { grid-template-columns:1fr; gap:16px; }
+    #view-settings aside { position:static; max-height:none; overflow:visible; }
+    #view-settings .dock { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--surface); border-top:2px solid var(--sign); padding:8px 16px calc(8px + env(safe-area-inset-bottom)); }
+    #view-settings .actions { grid-template-columns:1fr 1.25fr 1.25fr; } #view-settings .actions #download { grid-column:auto; order:3; }
+    #view-settings .actions .btn { padding:0 4px; font-size:.8125rem; line-height:1.2; }
+    #view-settings #status { margin:0 0 6px; }
+    #view-settings #editor { padding-bottom:200px; }
+  }
+  @media (max-width:560px) { #view-settings .row { grid-template-columns:1fr; } #view-settings .control { grid-column:1; grid-row:auto; margin-top:8px; } }
+
+  /* section headings look like the ones in Recordings */
+  #view-settings section .sign { display:flex; flex-direction:row-reverse; justify-content:flex-end; align-items:center; gap:12px; min-height:var(--bar);
+    padding:0; margin-bottom:4px; background:none; color:var(--ink); box-shadow:none; border-radius:0; border-bottom:3px solid var(--sign); }
+  #view-settings section .sign [lang="ja"] { color:var(--muted); }
+  /* when there is room, settings go in two columns */
+  #view-settings #groupList { container-type:inline-size; }
+  @container (min-width:1300px) {
+    #view-settings #groupList section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gap); align-content:start; }
+    #view-settings #groupList section > :not(.row) { grid-column:1 / -1; }
+  }
+  /* side by side: the buttons stay at the bottom of the column, and the list gets tighter on low screens */
+  @media (min-width:861px) { #view-settings .dock { position:sticky; bottom:0; background:var(--ground); padding:4px 0 6px; } }
+  @media (min-width:861px) and (max-height:900px) { #view-settings #groups a { min-height:32px; } #view-settings #groups ul { margin:4px 0; } #view-settings #caption { margin:4px 0; } #view-settings #status { margin:4px 0; } }

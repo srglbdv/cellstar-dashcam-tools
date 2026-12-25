@@ -1,20 +1,31 @@
-# Cellstar CSD-790FHG settings editor
+# Cellstar dash cam tools
 
-Change the settings of the Cellstar CSD-790FHG dash cam in English. The camera's menu is in Japanese; this page lets you edit the same settings in your browser.
+Watch the recordings of a Cellstar dash cam and change its settings in English or Russian. The camera's menu is in Japanese; this app does both jobs in your browser. Supported model: **CSD-790FHG**.
 
-**Open the editor: https://srglbdv.github.io/csd-790fhg-settings/**
+**Open the app: [English](https://srglbdv.github.io/cellstar-dashcam-tools/) · [Русский](https://srglbdv.github.io/cellstar-dashcam-tools/ru/)**
 
-Your file stays in your browser and is not uploaded. You can also download `index.html` and use it offline.
-
-The hosted page counts visits with Cloudflare Web Analytics, which uses no cookies.
+Your files stay in your browser and are not uploaded. Nothing is written to your card.
 
 ## How to use
 
 1. Turn the camera off and take out the SD card.
-2. Copy `__SYSTEM.CFG` from the card's top folder to your computer, twice. Keep one copy unchanged as a backup.
-3. Open the other copy in the editor, change what you need, and select **Download file**.
-4. Copy the downloaded file back to the card's top folder, replacing the old one. The name must be exactly `__SYSTEM.CFG`.
-5. Eject the card, put it back in the camera and power on.
+2. Copy `__SYSTEM.CFG` from the card's top folder to your computer, as a backup.
+3. Open the app and select **Choose card folder**, then pick the top folder of the card. This opens both the recordings and the settings.
+
+You can also open single video files, or only `__SYSTEM.CFG`. Folder selection on a phone needs a recent system and browser.
+
+### Recordings
+
+- Front and rear video, side by side or picture in picture
+- Live minimap (click to enlarge), speed and G-sensor graph
+- Search by date and type, frame stepping, playback speed
+- Times in your device's time zone, Japan time or UTC
+
+### Camera settings
+
+1. Change what you need and select **Download file**.
+2. Copy the downloaded file to the card's top folder, replacing the old one. The name must be exactly `__SYSTEM.CFG`.
+3. Eject the card, put it back in the camera and power on.
 
 On macOS, `cp -X` copies the file without adding extra metadata to the card.
 
@@ -30,13 +41,38 @@ On macOS, `cp -X` copies the file without adding extra metadata to the card.
 
 Image quality mode is shown but cannot be changed here, because changing it formats the card. Change it on the camera.
 
+## Privacy
+
+- The street map is on by default. While it is on, openstreetmap.org can see the area of a recording's route. Turn it off under **Settings** in the Recordings view.
+- The published site counts visits with Cloudflare Web Analytics, which uses no cookies. It is not loaded in downloaded copies. Your files are not sent.
+- Your viewing preferences are saved in your browser's local storage.
+
+## Run it on your computer
+
+Download this repository and open `index.html`. The street map does not load from a file, so for the map run `python3 -m http.server` in this folder and open the address it prints.
+
+The published files are plain HTML, CSS and JavaScript.
+
+## Changing the app
+
+The `index.html` files and `sitemap.xml` are generated. Edit the sources, then run `python3 tools/build.py`.
+
+| What | Where |
+|---|---|
+| App layout | `src/app.template` |
+| Camera page layout | `src/camera.template` |
+| Visible text | `js/lang/en.js`, `js/lang/ru.js` |
+| Camera models | `js/cameras/`, one file per model |
+
+**Adding a camera:** add its file in `js/cameras/` (name, firmware, features, summary, settings positions) and the names of any new settings in the language files, then build. Its pages, its entry in the camera list and the sitemap follow from that file. Add a model only after testing it on files from that camera.
+
 ## Compatibility
 
-Only the CSD-790FHG is supported. The settings layout was mapped for firmware V0.4.4.
+Only the CSD-790FHG is supported so far. The settings layout and recording format were mapped for firmware V0.4.4.
 
 ## File format
 
-`__SYSTEM.CFG` is 64 bytes. Bytes `0x00`–`0x0F` hold the model name, padded with zeros. Each setting is one byte, and there is no checksum. The editor leaves bytes it does not list unchanged.
+`__SYSTEM.CFG` is 64 bytes. Bytes `0x00`–`0x0F` hold the model name, padded with zeros. Each setting is one byte, and there is no checksum. The app leaves bytes it does not list unchanged.
 
 | Offset | Setting | Camera menu | Values | Factory |
 |---|---|---|---|---|
@@ -74,6 +110,8 @@ Only the CSD-790FHG is supported. The settings layout was mapped for firmware V0
 ## Disclaimer
 
 This is an unofficial project, not made or endorsed by Cellstar. No Cellstar software or manuals are included. Product names belong to their owners. Use at your own risk.
+
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 ## License
 
