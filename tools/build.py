@@ -4,6 +4,7 @@
 Run it after changing a template, a language file or a camera profile:
     python3 tools/build.py
 """
+import hashlib
 import html
 import json
 import re
@@ -88,8 +89,15 @@ def model_page(camera, code, text, template):
     return fill(template, special, words)
 
 
+def stamp(match):
+    """Adds the file's hash to its address, so browsers never pair a new page with an old script."""
+    digest = hashlib.sha256((ROOT / match.group(2)).read_bytes()).hexdigest()[:8]
+    return f'{match.group(1)}{match.group(2)}?v={digest}"'
+
+
 def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
+    content = re.sub(r'((?:src|href)="(?:\.\./)*)((?:css|js)/[\w./-]+\.(?:css|js))"', stamp, content)
     path.write_text(content, encoding="utf-8")
 
 

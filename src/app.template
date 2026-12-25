@@ -37,6 +37,7 @@
       <a href="{{href.en}}" data-lang="en" hreflang="en" lang="en" title="English">EN</a>
       <a href="{{href.ru}}" data-lang="ru" hreflang="ru" lang="ru" title="Русский">RU</a>
     </nav>
+    <button type="button" id="prefsOpen" aria-haspopup="dialog" aria-label="{{prefs.title}}" data-i18n-label="prefs.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.1 12.9a7 7 0 0 0 0-1.8l2-1.6-1.9-3.3-2.4 1a7 7 0 0 0-1.6-.9L14.9 3.7h-3.8l-.4 2.6a7 7 0 0 0-1.6.9l-2.4-1-1.9 3.3 2 1.6a7 7 0 0 0 0 1.8l-2 1.6 1.9 3.3 2.4-1a7 7 0 0 0 1.6.9l.4 2.6h3.8l.4-2.6a7 7 0 0 0 1.6-.9l2.4 1 1.9-3.3zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg></button>
   </header>
 
   <main id="main" tabindex="-1">
@@ -99,11 +100,14 @@
   <div id="app" hidden>
     <div id="side">
       <div class="bar"><h2 data-i18n="rec.title">{{rec.title}}</h2></div>
-      <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span id="currentName">{{rec.choose}}</span><small data-i18n="rec.all">{{rec.all}}</small></button>
+      <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span class="now"><small data-i18n="rec.now">{{rec.now}}</small><span id="currentName">{{rec.choose}}</span></span><span class="heading" data-i18n="rec.title">{{rec.title}}</span><span class="act"><span class="more" data-i18n="rec.change">{{rec.change}}</span><span class="less" data-i18n="rec.hide">{{rec.hide}}</span></span></button>
       <div id="filters">
         <div class="date">
+          <button type="button" class="pick" id="day" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z"/></svg>
-          <select id="day" aria-label="{{rec.dayLabel}}" data-i18n-label="rec.dayLabel"></select>
+          <span id="dayText">{{rec.allDates}}</span>
+          </button>
+          <button type="button" class="btn" id="dayClear" aria-label="{{rec.allDates}}" data-i18n-label="rec.allDates" title="{{rec.allDates}}" hidden>×</button>
         </div>
         <fieldset id="type" class="chips">
           <legend class="visually-hidden" data-i18n="rec.typeLabel">{{rec.typeLabel}}</legend>
@@ -115,19 +119,6 @@
         <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">{{rec.noMatch}}</p>
       </div>
       <nav id="list" aria-label="{{rec.title}}" data-i18n-label="rec.title"></nav>
-      <details id="viewPrefs">
-        <summary data-i18n="prefs.title">{{prefs.title}}</summary>
-        <div class="fields">
-          <label><span data-i18n="prefs.zone">{{prefs.zone}}</span> <select id="zone"></select></label>
-          <p class="muted" data-i18n="prefs.stamp">{{prefs.stamp}}</p>
-          <label><span data-i18n="prefs.minimap">{{prefs.minimap}}</span> <select id="shape"><option value="circle" data-i18n="prefs.circle">{{prefs.circle}}</option><option value="rect" data-i18n="prefs.rect">{{prefs.rect}}</option><option value="off" data-i18n="prefs.off">{{prefs.off}}</option></select></label>
-          <label class="check"><input type="checkbox" id="mapOn"> <span data-i18n="prefs.map">{{prefs.map}}</span></label>
-          <label class="check"><input type="checkbox" id="headingUp" checked> <span data-i18n="prefs.turn">{{prefs.turn}}</span></label>
-          <p class="muted" id="trackNote"></p>
-          <button type="button" class="btn" id="resetView" data-i18n="prefs.reset">{{prefs.reset}}</button>
-          <p class="muted" data-i18n="prefs.saved">{{prefs.saved}}</p>
-        </div>
-      </details>
     </div>
 
     <div id="player">
@@ -254,6 +245,24 @@
   </main>
   <footer class="site"><span data-i18n="footer.text">{{footer.text}}</span> <span id="counted" hidden data-i18n="footer.counted">{{footer.counted}}</span></footer>
 </div>
+<dialog id="prefsDialog" aria-labelledby="prefsTitle">
+      <div class="head"><h2 id="prefsTitle" data-i18n="prefs.title">{{prefs.title}}</h2><button type="button" class="btn" id="prefsClose" aria-label="{{prefs.close}}" data-i18n-label="prefs.close">×</button></div>
+        <div class="fields">
+          <label><span data-i18n="prefs.zone">{{prefs.zone}}</span> <select id="zone"></select></label>
+          <p class="muted" data-i18n="prefs.stamp">{{prefs.stamp}}</p>
+          <label><span data-i18n="prefs.minimap">{{prefs.minimap}}</span> <select id="shape"><option value="circle" data-i18n="prefs.circle">{{prefs.circle}}</option><option value="rect" data-i18n="prefs.rect">{{prefs.rect}}</option><option value="off" data-i18n="prefs.off">{{prefs.off}}</option></select></label>
+          <label class="check"><input type="checkbox" id="mapOn"> <span data-i18n="prefs.map">{{prefs.map}}</span></label>
+          <label class="check"><input type="checkbox" id="headingUp" checked> <span data-i18n="prefs.turn">{{prefs.turn}}</span></label>
+          <p class="muted" id="trackNote"></p>
+          <button type="button" class="btn" id="resetView" data-i18n="prefs.reset">{{prefs.reset}}</button>
+          <p class="muted" data-i18n="prefs.saved">{{prefs.saved}}</p>
+        </div>
+</dialog>
+<dialog id="calDialog" aria-label="{{rec.dayLabel}}" data-i18n-label="rec.dayLabel">
+      <div class="head"><button type="button" class="btn" id="calPrev" aria-label="{{rec.prevMonth}}" data-i18n-label="rec.prevMonth">‹</button><h2 id="calMonth" aria-live="polite"></h2><button type="button" class="btn" id="calNext" aria-label="{{rec.nextMonth}}" data-i18n-label="rec.nextMonth">›</button></div>
+      <div id="calGrid"></div>
+      <div class="foot"><button type="button" class="btn" id="calAll" data-i18n="rec.allDates">{{rec.allDates}}</button><button type="button" class="btn" id="calClose" data-i18n="prefs.close">{{prefs.close}}</button></div>
+</dialog>
 <dialog id="mapDialog" aria-label="{{map.dialog}}" data-i18n-label="map.dialog">
   <button type="button" class="btn" id="showMap" hidden data-i18n="map.show">{{map.show}}</button>
 </dialog>

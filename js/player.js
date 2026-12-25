@@ -23,9 +23,6 @@ const longTime = text => {
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
 };
 const labelOf = c => c.date ? short(c.date) : c.file.name;
-const noteOf = c => c.moved ? tr("list.named", { date: short(c.named) }) : c.fromName ? tr("list.fromName") : "";
-const seconds = k => Date.UTC(2000 + +k.slice(0,2), k.slice(2,4) - 1, +k.slice(4,6), +k.slice(6,8), +k.slice(8,10), +k.slice(10,12)) / 1000;
-
 async function recordedDate(file) {
   try {
     const head = new TextDecoder("latin1").decode(await file.slice(0, 4096).arrayBuffer());
@@ -42,40 +39,82 @@ async function describe(file) {
   const named = m ? m[2] + m[3] : null;
   const { date: inside, width } = await recordedDate(file), key = inside || named;
   const group = /(^|\/)EVENT\//i.test(path) || /^.E/i.test(file.name) ? "Event" : width && width <= 720 ? "Parking" : "Continuous";
-  const moved = !!(inside && named && Math.abs(seconds(inside) - seconds(named)) > 60);
-  return { file, group, date: key, named, moved, fromName: !inside && !!named, key: key || file.name, prefix: m ? m[1].toUpperCase() : "" };
+  return { file, group, date: key, key: key || file.name, prefix: m ? m[1].toUpperCase() : "" };
 }
 
 let listId = 0;
+const longDay = d => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
+const make = (tag, className, ...children) => { const node = document.createElement(tag); node.className = className; node.append(...children); return node; };
 const dayOf = c => c.date ? short(c.date).slice(0, 10) : "";
-// Only days that have recordings are offered, in the chosen time zone.
-function fillDays() {
-  const chosen = $("day").value, days = [...new Set(clips.map(dayOf).filter(Boolean))].sort().reverse();
-  $("day").textContent = "";
-  $("day").add(new Option(tr("rec.allDates"), "all"));
-  for (const d of days) $("day").add(new Option(`${d}  (${clips.filter(c => dayOf(c) === d).length})`, d));
-  $("day").value = days.includes(chosen) ? chosen : "all";
+const inType = c => { const type = document.querySelector("#type :checked").value; return type === "all" || c.group === type; };
+let chosenDay = "", month = ""; // "yyyy-mm-dd", or "" for all dates; "yyyy-mm" on show
+// A change of time zone can move recordings to another day.
+function keepDay() { if (!clips.some(c => dayOf(c) === chosenDay)) chosenDay = ""; }
+function pickDay(day) { chosenDay = day; applyFilter(); $("calDialog").close(); }
+// How many recordings of the chosen type each day has.
+function dayCounts() {
+  const counts = new Map();
+  for (const c of clips) if (dayOf(c) && inType(c)) counts.set(dayOf(c), (counts.get(dayOf(c)) || 0) + 1);
+  return counts;
 }
+const monthsOf = counts => [...new Set([...counts.keys()].map(d => d.slice(0, 7)))].sort();
+function drawCalendar() {
+  const counts = dayCounts(), months = monthsOf(counts);
+  if (!months.includes(month)) month = months[months.length - 1] || new Date().toISOString().slice(0, 7);
+  const [y, m] = month.split("-").map(Number), at = months.indexOf(month);
+  const format = (options, date) => new Intl.DateTimeFormat(lang, { ...options, timeZone: "UTC" }).format(date);
+  $("calMonth").textContent = format({ month: "long", year: "numeric" }, Date.UTC(y, m - 1, 1));
+  $("calPrev").disabled = at <= 0; $("calNext").disabled = at < 0 || at >= months.length - 1;
+  // weeks start on Monday; 1 January 2024 was one
+  const cells = [0,1,2,3,4,5,6].map(i => make("span", "week", format({ weekday: "short" }, Date.UTC(2024, 0, 1 + i))));
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, length = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  for (let i = 0; i < lead; i++) cells.push(make("span", ""));
+  for (let d = 1; d <= length; d++) {
+    const day = `${month}-${String(d).padStart(2, "0")}`, count = counts.get(day);
+    if (!count) { cells.push(make("span", "off", String(d))); continue; }
+    const button = make("button", "", make("b", "", String(d)), make("small", "", String(count)));
+    button.type = "button"; button.setAttribute("aria-pressed", day === chosenDay);
+    button.setAttribute("aria-label", `${longDay(day)} (${count})`);
+    button.onclick = () => pickDay(day);
+    cells.push(button);
+  }
+  $("calGrid").replaceChildren(...cells);
+}
+function openCalendar() {
+  if (chosenDay) month = chosenDay.slice(0, 7); else month = "";
+  drawCalendar(); $("calDialog").showModal();
+  const days = $("calGrid").querySelectorAll("button");
+  ($("calGrid").querySelector('[aria-pressed="true"]') || days[days.length - 1])?.focus();
+}
+function stepMonth(direction) {
+  const months = monthsOf(dayCounts());
+  month = months[months.indexOf(month) + direction] || month;
+  drawCalendar();
+}
+// The list is rebuilt under one heading per day, so rows only need the time.
 function applyFilter() {
-  const day = $("day").value, type = document.querySelector("#type :checked").value, shown = new Map();
+  const days = new Map();
+  $("dayText").textContent = chosenDay ? longDay(chosenDay) : tr("rec.allDates"); $("dayClear").hidden = !chosenDay;
   for (const c of clips) {
-    c.li.hidden = !((day === "all" || dayOf(c) === day) && (type === "all" || c.group === type));
-    shown.set(c.group, (shown.get(c.group) || 0) + (c.li.hidden ? 0 : 1));
+    c.li.hidden = !((!chosenDay || dayOf(c) === chosenDay) && inType(c));
+    if (c.li.hidden) continue;
+    if (!days.has(dayOf(c))) days.set(dayOf(c), []);
+    days.get(dayOf(c)).push(c.li);
   }
-  for (const c of clips) {
-    const n = shown.get(c.group);
-    c.heading.hidden = c.ul.hidden = !n;
-    c.heading.textContent = `${tr("group." + c.group)} (${n})`;
-  }
-  $("none").hidden = clips.some(c => !c.li.hidden);
+  $("list").replaceChildren(...[...days].flatMap(([d, rows]) =>
+    [make("h3", "", d ? longDay(d) : tr("list.noDate"), make("span", "", String(rows.length))), make("ul", "", ...rows)]));
+  $("none").hidden = days.size > 0;
 }
 // Previous and next move through the recordings that the filters leave visible.
 function stepClip(direction) {
   let i = current < 0 ? (direction > 0 ? -1 : clips.length) : current;
   do i += direction; while (clips[i] && clips[i].li.hidden);
-  if (clips[i]) load(i);
+  if (clips[i]) load(i, true);
 }
-function showDates(c) { c.labelNode.textContent = labelOf(c); c.noteNode.textContent = noteOf(c); c.noteNode.hidden = !noteOf(c); }
+function showDates(c) {
+  c.labelNode.textContent = c.date ? short(c.date).slice(11) : c.file.name;
+  c.typeNode.textContent = tr("group." + c.group);
+}
 function openList(open) { $("side").classList.toggle("expanded", open); $("listToggle").setAttribute("aria-expanded", open); }
 async function addFiles(list) {
   const found = [...list]; // the callers pick out the recordings
@@ -88,27 +127,17 @@ async function addFiles(list) {
   clips = described.sort((a,b) => b.key.localeCompare(a.key));
   current = -1;
   $("viewStart").hidden = true; $("app").hidden = false;
-  const nav = $("list"); nav.textContent = "";
   notice($("currentName"), () => tr("rec.choose"));
-  for (const group of ["Event", "Continuous", "Parking"]) {
-    const items = clips.filter(c => c.group === group);
-    if (!items.length) continue;
-    const h = document.createElement("h3");
-    const ul = document.createElement("ul");
-    for (const c of items) {
-      const b = document.createElement("button");
-      const a = document.createElement("span"), z = document.createElement("span");
-      c.labelNode = document.createElement("span"); c.noteNode = document.createElement("small");
-      a.append(c.labelNode, c.noteNode); z.textContent = c.prefix; z.className = "tag";
-      showDates(c);
-      b.append(a, z); b.onclick = () => load(clips.indexOf(c));
-      c.button = b;
-      const li = document.createElement("li"); li.append(b); ul.append(li);
-      c.li = li; c.heading = h; c.ul = ul;
-    }
-    nav.append(h, ul);
+  for (const c of clips) {
+    c.labelNode = make("b", ""); c.typeNode = make("small", "");
+    const kind = make("span", "kind " + c.group), go = make("span", "go");
+    kind.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
+    showDates(c);
+    c.button = make("button", "", kind, make("span", "what", c.labelNode, c.typeNode), go);
+    c.button.onclick = () => load(clips.indexOf(c), true);
+    c.li = make("li", "", c.button);
   }
-  document.querySelector('#type [value="all"]').checked = true; fillDays(); applyFilter();
+  document.querySelector('#type [value="all"]').checked = true; chosenDay = ""; applyFilter();
   openList(window.matchMedia("(max-width:860px)").matches);
 }
 
@@ -158,6 +187,7 @@ function unload() {
   audio.pause(); audio.removeAttribute("src"); audio.load();
   urls.forEach(URL.revokeObjectURL); urls = [];
   views = []; master = null; data = null;
+  $("listToggle").classList.remove("has");
   $("stage").textContent = ""; $("charts").hidden = true; $("mini").hidden = true; $("mapDialog").close(); $("frame").style.height = "";
   placeholder("player.chooseDot");
   $("play").disabled = true; setPlaying(false); $("seek").disabled = true; $("seek").value = 0;
@@ -170,24 +200,38 @@ function notesFor(clip) {
   const notes = [];
   if (views.length > 1 && Math.abs(views[0].duration - views[1].duration) > 2) notes.push(tr("note.lengths"));
   if (!data.gps.some(Boolean)) notes.push(tr("note.noGps"));
-  if (clip.moved) notes.push(tr("note.moved", { date: labelOf(clip), named: short(clip.named) }));
-  else if (clip.fromName) notes.push(tr("note.fromName"));
   return notes.length ? notes.join(". ") + "." : "";
 }
 function setPlaying(on) { $("play").classList.toggle("playing", on); $("play").setAttribute("aria-label", tr(on ? "player.pause" : "player.play")); }
 const blobURL = (parts, type) => { const url = URL.createObjectURL(new Blob(parts, { type })); urls.push(url); return url; };
 const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 
+// iPhone lets sound start only from a tap, and a recording is still loading when its tap is over.
+// Playing a moment of silence during the tap allows the sound to start later.
+let silence = "";
+function allowSound() {
+  if (!silence) {
+    const wav = new DataView(new ArrayBuffer(44 + 800)), text = (at, value) => [...value].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+    text(0, "RIFF"); wav.setUint32(4, 836, true); text(8, "WAVEfmt "); wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, 8000, true); wav.setUint32(28, 16000, true);
+    wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); text(36, "data"); wav.setUint32(40, 800, true);
+    silence = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+  }
+  audio.src = silence; audio.play().catch(() => {});
+}
+
 async function load(i, autoplay) {
   if (i < 0 || i >= clips.length) return;
   // Keep the video space the same size while the next clip loads.
   const height = $("frame").classList.contains("wait") ? 0 : $("frame").offsetHeight;
   unload();
+  if (autoplay) allowSound();
   if (height) $("frame").style.height = `${height}px`;
   const id = loadId, clip = clips[i];
   current = i;
   clips.forEach(c => c.button.setAttribute("aria-current", c === clip));
   notice($("currentName"), () => labelOf(clip));
+  $("listToggle").classList.add("has");
   openList(false);
   // Scroll only the list, never the page.
   const list = $("list"), row = clip.button.getBoundingClientRect(), box = list.getBoundingClientRect();
@@ -236,7 +280,8 @@ async function load(i, autoplay) {
     $("swap").disabled = views.length < 2; $("mute").disabled = !wav;
     $("charts").hidden = !(data.gsen.length || data.gps.some(Boolean));
     drawCharts(); update();
-    if (autoplay) toggle();
+    // not if the user has gone to another view while it was loading
+    if (autoplay && document.body.dataset.view === "recordings") toggle();
   } catch (e) {
     if (id !== loadId) return;
     unload();

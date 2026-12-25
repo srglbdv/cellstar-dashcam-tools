@@ -37,7 +37,7 @@ function setZone(value) {
   zone = value; formatter = null; $("zone").value = value;
   zoneLabel();
   clips.forEach(showDates);
-  if (clips.length) { fillDays(); applyFilter(); }
+  if (clips.length) { keepDay(); applyFilter(); }
   if (current >= 0) $("currentName").textContent = labelOf(clips[current]);
   if (master) { showNote(clips[current]); update(); }
 }
@@ -45,7 +45,14 @@ $("zone").onchange = e => { remember("zone", e.target.value); setZone(e.target.v
 $("listToggle").onclick = () => openList(!$("side").classList.contains("expanded"));
 $("prev").onclick = () => stepClip(1);
 $("next").onclick = () => stepClip(-1);
-$("day").onchange = $("type").onchange = applyFilter;
+$("type").onchange = applyFilter;
+$("day").onclick = openCalendar;
+$("dayClear").onclick = () => { pickDay(""); $("day").focus(); };
+$("calAll").onclick = () => pickDay("");
+$("calClose").onclick = () => $("calDialog").close();
+$("calPrev").onclick = () => stepMonth(-1);
+$("calNext").onclick = () => stepMonth(1);
+$("calDialog").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 $("seek").oninput = e => seekTo(+e.target.value);
 
 /* ---------- viewing choices (saved by core.js) ---------- */
@@ -80,21 +87,17 @@ $("mapOn").onchange = e => { remember("map", e.target.checked); setMap(e.target.
 $("showMap").onclick = () => { remember("map", true); setMap(true); $("zoomMap").focus(); };
 $("shape").onchange = e => { remember("shape", e.target.value); drawCharts(); };
 $("headingUp").onchange = e => { remember("headingUp", e.target.checked); drawCharts(); };
-// Closed at first so the list has room.
-$("viewPrefs").open = prefs.settings === true;
-$("viewPrefs").ontoggle = () => remember("settings", $("viewPrefs").open);
 $("resetView").onclick = () => {
-  prefs = { settings: $("viewPrefs").open, lang: prefs.lang };
+  prefs = { lang: prefs.lang };
   savePrefs();
   applySettings();
 };
 applySettings();
 
-// On narrow screens the viewing choices go below everything, so the video comes sooner.
-const narrow = matchMedia("(max-width:860px)");
-const placePrefs = () => $(narrow.matches ? "app" : "side").append($("viewPrefs"));
-narrow.addEventListener("change", placePrefs);
-placePrefs();
+/* ---------- viewing choices, opened from the header ---------- */
+$("prefsOpen").onclick = () => $("prefsDialog").showModal();
+$("prefsClose").onclick = () => $("prefsDialog").close();
+$("prefsDialog").onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); }; // the backdrop
 
 /* ---------- enlarged map ---------- */
 let openedByKey = false;
@@ -123,7 +126,7 @@ languageHooks.push(() => {
   fillZones(); zoneLabel(); labelMute(); labelMap($("mapDialog").open); trackNote();
   setPlaying(!!master && !master.video.paused);
   clips.forEach(showDates);
-  if (clips.length) { fillDays(); applyFilter(); }
+  if (clips.length) { keepDay(); applyFilter(); }
   if (master) update();
 });
 labelMap(false); labelMute(); setPlaying(false);
@@ -131,7 +134,7 @@ labelMap(false); labelMute(); setPlaying(false);
 $("gsensor").onclick = e => seekTo(e.offsetX / e.target.clientWidth * (master ? master.duration : 0));
 addEventListener("resize", drawCharts);
 addEventListener("keydown", e => {
-  if (document.body.dataset.view !== "recordings") return;
+  if (document.body.dataset.view !== "recordings" || $("prefsDialog").open || $("calDialog").open) return;
   if (!master || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName)) return;
   if (e.code === "Space") toggle();
   else if (e.key === "ArrowLeft") e.shiftKey ? step(-1) : seekTo(master.video.currentTime - 5);

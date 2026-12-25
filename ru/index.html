@@ -16,9 +16,9 @@
 <meta property="og:title" content="Инструменты Cellstar: настройки на русском и просмотр записей (неофициально)">
 <meta property="og:description" content="Неофициальные инструменты для японских видеорегистраторов Cellstar: меняйте настройки камеры на русском и смотрите записи с данными GPS и G-сенсора. Всё работает в браузере, файлы никуда не отправляются.">
 <meta property="og:url" content="https://srglbdv.github.io/cellstar-dashcam-tools/ru/">
-<link rel="stylesheet" href="../css/base.css">
-<link rel="stylesheet" href="../css/viewer.css">
-<link rel="stylesheet" href="../css/settings.css">
+<link rel="stylesheet" href="../css/base.css?v=be2eaca8">
+<link rel="stylesheet" href="../css/viewer.css?v=755186ce">
+<link rel="stylesheet" href="../css/settings.css?v=481061ed">
 </head>
 <body data-view="home">
 <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
@@ -37,6 +37,7 @@
       <a href="../" data-lang="en" hreflang="en" lang="en" title="English">EN</a>
       <a href="./" data-lang="ru" hreflang="ru" lang="ru" title="Русский">RU</a>
     </nav>
+    <button type="button" id="prefsOpen" aria-haspopup="dialog" aria-label="Настройки просмотра" data-i18n-label="prefs.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.1 12.9a7 7 0 0 0 0-1.8l2-1.6-1.9-3.3-2.4 1a7 7 0 0 0-1.6-.9L14.9 3.7h-3.8l-.4 2.6a7 7 0 0 0-1.6.9l-2.4-1-1.9 3.3 2 1.6a7 7 0 0 0 0 1.8l-2 1.6 1.9 3.3 2.4-1a7 7 0 0 0 1.6.9l.4 2.6h3.8l.4-2.6a7 7 0 0 0 1.6-.9l2.4 1 1.9-3.3zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg></button>
   </header>
 
   <main id="main" tabindex="-1">
@@ -100,11 +101,14 @@
   <div id="app" hidden>
     <div id="side">
       <div class="bar"><h2 data-i18n="rec.title">Записи</h2></div>
-      <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span id="currentName">Выберите запись</span><small data-i18n="rec.all">Все записи</small></button>
+      <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span class="now"><small data-i18n="rec.now">Сейчас на экране</small><span id="currentName">Выберите запись</span></span><span class="heading" data-i18n="rec.title">Записи</span><span class="act"><span class="more" data-i18n="rec.change">Выбрать</span><span class="less" data-i18n="rec.hide">Скрыть список</span></span></button>
       <div id="filters">
         <div class="date">
+          <button type="button" class="pick" id="day" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z"/></svg>
-          <select id="day" aria-label="Показать записи за эту дату" data-i18n-label="rec.dayLabel"></select>
+          <span id="dayText">Все даты</span>
+          </button>
+          <button type="button" class="btn" id="dayClear" aria-label="Все даты" data-i18n-label="rec.allDates" title="Все даты" hidden>×</button>
         </div>
         <fieldset id="type" class="chips">
           <legend class="visually-hidden" data-i18n="rec.typeLabel">Показать записи этого типа</legend>
@@ -116,19 +120,6 @@
         <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">Подходящих записей нет.</p>
       </div>
       <nav id="list" aria-label="Записи" data-i18n-label="rec.title"></nav>
-      <details id="viewPrefs">
-        <summary data-i18n="prefs.title">Параметры просмотра</summary>
-        <div class="fields">
-          <label><span data-i18n="prefs.zone">Часовой пояс</span> <select id="zone"></select></label>
-          <p class="muted" data-i18n="prefs.stamp">Отметка времени на самом видео остаётся японской.</p>
-          <label><span data-i18n="prefs.minimap">Мини-карта</span> <select id="shape"><option value="circle" data-i18n="prefs.circle">Круг</option><option value="rect" data-i18n="prefs.rect">Прямоугольник</option><option value="off" data-i18n="prefs.off">Выключена</option></select></label>
-          <label class="check"><input type="checkbox" id="mapOn"> <span data-i18n="prefs.map">Карта улиц</span></label>
-          <label class="check"><input type="checkbox" id="headingUp" checked> <span data-i18n="prefs.turn">Поворачивать по курсу</span></label>
-          <p class="muted" id="trackNote"></p>
-          <button type="button" class="btn" id="resetView" data-i18n="prefs.reset">Сбросить по умолчанию</button>
-          <p class="muted" data-i18n="prefs.saved">Ваш выбор сохраняется в этом браузере.</p>
-        </div>
-      </details>
     </div>
 
     <div id="player">
@@ -255,21 +246,39 @@
   </main>
   <footer class="site"><span data-i18n="footer.text">Неофициальный проект, не связан с компанией Cellstar и не одобрен ею. Используйте на свой риск.</span> <span id="counted" hidden data-i18n="footer.counted">Посещения подсчитываются через Cloudflare Web Analytics без файлов cookie; ваши файлы не передаются.</span></footer>
 </div>
+<dialog id="prefsDialog" aria-labelledby="prefsTitle">
+      <div class="head"><h2 id="prefsTitle" data-i18n="prefs.title">Настройки просмотра</h2><button type="button" class="btn" id="prefsClose" aria-label="Закрыть" data-i18n-label="prefs.close">×</button></div>
+        <div class="fields">
+          <label><span data-i18n="prefs.zone">Часовой пояс</span> <select id="zone"></select></label>
+          <p class="muted" data-i18n="prefs.stamp">Отметка времени на самом видео остаётся японской.</p>
+          <label><span data-i18n="prefs.minimap">Мини-карта</span> <select id="shape"><option value="circle" data-i18n="prefs.circle">Круг</option><option value="rect" data-i18n="prefs.rect">Прямоугольник</option><option value="off" data-i18n="prefs.off">Выключена</option></select></label>
+          <label class="check"><input type="checkbox" id="mapOn"> <span data-i18n="prefs.map">Карта улиц</span></label>
+          <label class="check"><input type="checkbox" id="headingUp" checked> <span data-i18n="prefs.turn">Поворачивать по курсу</span></label>
+          <p class="muted" id="trackNote"></p>
+          <button type="button" class="btn" id="resetView" data-i18n="prefs.reset">Сбросить по умолчанию</button>
+          <p class="muted" data-i18n="prefs.saved">Ваш выбор сохраняется в этом браузере.</p>
+        </div>
+</dialog>
+<dialog id="calDialog" aria-label="Показать записи за эту дату" data-i18n-label="rec.dayLabel">
+      <div class="head"><button type="button" class="btn" id="calPrev" aria-label="Предыдущий месяц" data-i18n-label="rec.prevMonth">‹</button><h2 id="calMonth" aria-live="polite"></h2><button type="button" class="btn" id="calNext" aria-label="Следующий месяц" data-i18n-label="rec.nextMonth">›</button></div>
+      <div id="calGrid"></div>
+      <div class="foot"><button type="button" class="btn" id="calAll" data-i18n="rec.allDates">Все даты</button><button type="button" class="btn" id="calClose" data-i18n="prefs.close">Закрыть</button></div>
+</dialog>
 <dialog id="mapDialog" aria-label="Карта" data-i18n-label="map.dialog">
   <button type="button" class="btn" id="showMap" hidden data-i18n="map.show">Показать карту улиц с openstreetmap.org</button>
 </dialog>
 <audio id="audio" preload="auto"></audio>
-<script src="../js/core.js"></script>
-<script src="../js/lang/en.js"></script>
-<script src="../js/lang/ru.js"></script>
-<script src="../js/cameras/csd-790fhg.js"></script>
-<script src="../js/cameras/tz-d205w.js"></script>
-<script src="../js/avi.js"></script>
-<script src="../js/player.js"></script>
-<script src="../js/map.js"></script>
-<script src="../js/viewer.js"></script>
-<script src="../js/settings.js"></script>
-<script src="../js/app.js"></script>
-<script src="../js/site.js"></script>
+<script src="../js/core.js?v=8fc8aa95"></script>
+<script src="../js/lang/en.js?v=8ebbee6c"></script>
+<script src="../js/lang/ru.js?v=341520a2"></script>
+<script src="../js/cameras/csd-790fhg.js?v=cc7a07ee"></script>
+<script src="../js/cameras/tz-d205w.js?v=1237dc06"></script>
+<script src="../js/avi.js?v=50deafb6"></script>
+<script src="../js/player.js?v=a10dc8a9"></script>
+<script src="../js/map.js?v=fab018a8"></script>
+<script src="../js/viewer.js?v=fb023355"></script>
+<script src="../js/settings.js?v=b2173fc5"></script>
+<script src="../js/app.js?v=862ba974"></script>
+<script src="../js/site.js?v=0fe823f6"></script>
 </body>
 </html>

@@ -107,7 +107,7 @@ footer.site { margin-top:var(--gap); padding-top:16px; border-top:1px solid var(
   header.sign { padding:10px 12px; }
   header.sign [lang="ja"] { display:none; }
   header.sign .brand .title { font-size:1.125rem; }
-  .views { width:100%; display:grid; grid-template-columns:1fr 1.3fr 1.7fr; }
+  .views { width:100%; display:grid; grid-template-columns:1fr 1.4fr 1.1fr; }
   .views a { justify-content:center; padding:0 2px; font-size:.75rem; }
   .badge { margin-left:3px; min-width:18px; padding:0 4px; line-height:18px; }
 }
@@ -134,3 +134,20 @@ html:lang(ru) body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hira
 /* the camera named by the settings file */
 #camera { display:block; }
 #camera a { color:var(--action); font-size:.8125rem; margin-left:8px; white-space:nowrap; }
+
+/* viewer settings: a gear in the header opens them */
+#prefsOpen { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin-left:-16px; padding:0; border:2px solid transparent; border-radius:var(--radius); background:none; color:var(--on-sign); cursor:pointer; }
+#prefsOpen:hover { border-color:#ffffff80; }
+#prefsOpen svg { width:24px; height:24px; fill:currentColor; }
+#prefsDialog { width:min(420px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); margin:auto; padding:16px; color:var(--ink); background:var(--surface); border:2px solid var(--sign); border-radius:12px; }
+#prefsDialog::backdrop { background:#000b; }
+#prefsDialog .head { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:3px solid var(--sign); padding-bottom:8px; }
+#prefsDialog h2 { font-size:1.125rem; }
+#prefsClose { width:44px; padding:0; font-size:1.25rem; }
+@media (max-width:480px) { header.sign { column-gap:8px; } header.sign #prefsOpen { order:1; margin-left:-4px; } }
+/* phone: title, languages and gear share the first row */
+@media (max-width:480px) {
+  header.sign .brand { flex:1 1 0; min-width:0; }
+  header.sign .brand .title { font-size:.9375rem; }
+  header.sign .langs a { min-width:36px; }
+}
