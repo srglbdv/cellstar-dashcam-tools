@@ -24,7 +24,11 @@ function tr(key, vars) {
 // A message that stays on screen is kept as a function, so it can be written again in another language.
 const messages = new Map();
 function notice(element, message) {
-  if (message) { messages.set(element, message); element.textContent = message(); }
+  if (message) {
+    messages.set(element, message); element.textContent = message();
+    // errors sit at the top of their view, which may be scrolled away
+    if (element.classList.contains("alert")) element.scrollIntoView({ block: "nearest" });
+  }
   else { messages.delete(element); element.textContent = ""; }
 }
 

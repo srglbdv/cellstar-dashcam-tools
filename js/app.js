@@ -90,10 +90,14 @@ function status() {
   $("cfgBadge").hidden = !config;
 }
 
+// Opening something new makes earlier errors, on any view, out of date.
+const clearErrors = () => { for (const id of ["homeError", "viewError", "cfgError"]) notice($(id), null); };
+
 // A whole card: it replaces whatever was open before.
 async function openCard(list) {
   const files = [...list];
   if (!files.length) return;
+  clearErrors();
   const videos = files.filter(isVideo), config = findSettings(files);
   const problem = videos.length || config ? null : () => tr("home.nothing");
   notice($("homeError"), problem);
@@ -120,6 +124,7 @@ async function isAVI(file) {
 async function openFiles(list) {
   const files = [...list];
   if (!files.length) return;
+  clearErrors();
   // by name first, then by contents: a settings file is exactly 64 bytes
   const config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name)) || files.find(f => f.size === 64);
   // .TMP is room the camera keeps for later. It can still hold old footage, possibly someone else's.

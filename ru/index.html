@@ -41,6 +41,7 @@
 
   <main id="main" tabindex="-1">
     <section id="view-home">
+      <p class="alert" id="homeError" role="alert"></p>
       <h1 id="homeTitle" tabindex="-1">Карта вашего регистратора — на русском</h1>
       <p class="lead" id="homeLead" data-i18n-html="home.lead.html">Для японских видеорегистраторов Cellstar. Смотрите записи и меняйте настройки камеры прямо в браузере.</p>
 
@@ -53,7 +54,6 @@
         </div>
         <p class="muted" id="openHint" data-i18n="home.openHint">Папку нужно выбрать один раз — и для записей, и для настроек. Если браузер пишет, что файлы будут «загружены», это лишь значит, что странице разрешено их прочитать.</p>
       </div>
-      <p class="alert" id="homeError" role="alert"></p>
 
       <!-- after -->
       <div id="homeOpen" hidden>
@@ -200,17 +200,14 @@
       <h1 class="visually-hidden" data-i18n="nav.settings">Настройки</h1>
       <p class="alert" id="cfgError" role="alert"></p>
     <div id="cfgStart">
-      <input type="file" id="cfgFile" name="settings" accept=".cfg,.CFG">
-      <label for="cfgFile" class="drop">
-        <svg width="132" height="172" viewBox="0 0 132 172" aria-hidden="true">
-          <path class="sd" d="M14 2h82a8 8 0 0 1 8 8v34l12 10v20l12 10v78a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z"/>
-          <path class="pins" d="M20 12v26M34 12v26M48 12v26M62 12v26M76 12v26M90 12v26"/>
-          <rect x="16" y="92" width="100" height="34" rx="4" fill="#fff"/>
-          <text x="66" y="113" text-anchor="middle">__SYSTEM.CFG</text>
-        </svg>
-        <span class="btn main" data-i18n="cfg.openFile">Открыть файл настроек</span>
-        <span class="muted" data-i18n="cfg.orDrop">или перетащите его в любое место страницы</span>
-      </label>
+      <div class="drop">
+        <svg class="card" viewBox="0 0 64 80" aria-hidden="true"><path d="M10 2h34l18 18v52a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/><path d="M16 14v12M25 14v12M34 14v12M43 16v10"/></svg>
+        <h2 data-i18n="cfg.openTitle">Откройте файл настроек</h2>
+        <div class="open">
+          <input type="file" id="cfgFile" name="settings" accept=".cfg,.CFG"><label class="btn main" for="cfgFile" data-i18n="cfg.openFile">Открыть файл настроек</label>
+        </div>
+        <p class="muted" data-i18n="cfg.orDrop">или перетащите его в любое место страницы</p>
+      </div>
       <ol class="steps">
         <li><b data-i18n="cfg.step1">Достаньте карту</b><span data-i18n="cfg.step1text">Сначала выключите камеру, затем извлеките SD-карту.</span></li>
         <li><b data-i18n="cfg.step2">Сделайте копию</b><span data-i18n-html="cfg.step2text.html">Скопируйте <code translate="no">__SYSTEM.CFG</code> из корня карты на компьютер дважды.</span></li>

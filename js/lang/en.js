@@ -155,6 +155,7 @@ I18N.en = {
 "map.on": "openstreetmap.org can see the area you are viewing.",
 "map.off": "The street map sends the route’s area to openstreetmap.org.",
 
+"cfg.openTitle": "Open your settings file",
 "cfg.openFile": "Open settings file",
 "cfg.orDrop": "or drop it anywhere on this page",
 "cfg.step1": "Take out the card",

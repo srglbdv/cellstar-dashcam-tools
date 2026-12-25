@@ -1,15 +1,10 @@
 /* Camera settings view */
-  #view-settings p { margin:8px 0; }
+  #view-settings p:not(.alert):not(.drop p) { margin:8px 0; }
   #view-settings ol:not(.steps) { margin:16px 0; }
   #view-settings code { font-size:.95em; overflow-wrap:anywhere; }
   #view-settings small { color:var(--muted); }
   #view-settings .btn { white-space:normal; text-align:center; }
   #view-settings .link { font:inherit; font-size:.9rem; background:none; border:0; padding:4px 0; min-height:28px; color:var(--action); text-decoration:underline; cursor:pointer; }
-  #view-settings .drop { cursor:pointer; touch-action:manipulation; gap:14px; }
-  #view-settings .drop:hover { border-color:var(--action); }
-  #view-settings input[type="file"]:focus-visible + .drop { outline:3px solid var(--action); outline-offset:3px; }
-  #view-settings .sd { fill:var(--sign); } #view-settings .pins { stroke:var(--changed); stroke-width:8; stroke-linecap:round; }
-  #view-settings .drop text { fill:#17201C; font:700 12px ui-monospace,Menlo,monospace; }
   #view-settings select { width:100%; font-size:.9375rem; padding:0 30px 0 10px; background-position:right 15px center,right 10px center; }
   #view-settings #icons .rec { left:6px; top:6px; color:#ff8080; }
   #view-settings #icons .gps { left:68px; top:6px; }
@@ -39,7 +34,7 @@
   #view-settings .actions #download { grid-column:1 / -1; }
   #view-settings .actions .quiet { padding:0 8px; font-size:.86rem; line-height:1.2; }
   #view-settings #status { font-size:.95rem; min-height:1.55em; }
-  #view-settings .note { background:var(--alert-bg); color:var(--alert); border-radius:4px; padding:10px 12px; }
+  #view-settings .note { background:var(--alert-bg); color:var(--alert); border-radius:var(--radius); padding:12px 16px; font-weight:700; }
 
   #view-settings section { margin:0 0 36px; }
   #view-settings .row { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:4px 24px; padding:18px 12px; border-bottom:1px solid var(--line); border-left:6px solid transparent; }
