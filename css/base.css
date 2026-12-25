@@ -104,6 +104,7 @@ footer.site { margin-top:var(--gap); padding-top:16px; border-top:1px solid var(
   :root { --gap:12px; }
   header.sign { padding:10px 12px; }
   header.sign [lang="ja"] { display:none; }
+  header.sign .brand .title { font-size:1.125rem; }
   .views { width:100%; display:grid; grid-template-columns:1fr 1.3fr 1.7fr; }
   .views a { justify-content:center; padding:0 2px; font-size:.75rem; }
   .badge { margin-left:3px; min-width:18px; padding:0 4px; line-height:18px; }

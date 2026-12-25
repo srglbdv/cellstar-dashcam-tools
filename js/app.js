@@ -136,6 +136,21 @@ $("closeCard").onclick = () => {
 for (const id of ["card", "card2", "folder", "folder2"]) $(id).onchange = picked(openCard);
 for (const id of ["files", "files2", "cfgFile"]) $(id).onchange = picked(openFiles);
 
+// iPhone and iPad copy everything that is picked before the page receives it. A whole card is
+// gigabytes, so the picker seems to hang there. Offer single files instead of the folder.
+const APPLE_TOUCH = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (APPLE_TOUCH) {
+  const reword = (element, key) => { element.dataset.i18n = key; element.textContent = tr(key); };
+  for (const [id, key] of [["card", "home.chooseFiles"], ["card2", "home.moreFiles"]]) {
+    $(id).removeAttribute("webkitdirectory"); // no "accept": iOS would grey out __SYSTEM.CFG
+    $(id).onchange = picked(openFiles);
+    reword(document.querySelector(`label[for="${id}"]`), key);
+  }
+  reword($("openHint"), "home.filesHint");
+  // the recordings view already has its own "choose video files" buttons
+  for (const id of ["folder", "folder2"]) { $(id).disabled = true; document.querySelector(`label[for="${id}"]`).hidden = true; }
+}
+
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("over"); });
 addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
 addEventListener("drop", e => {

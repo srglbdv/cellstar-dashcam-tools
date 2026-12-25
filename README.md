@@ -12,7 +12,7 @@ Your files stay in your browser and are not uploaded. Nothing is written to your
 2. Copy `__SYSTEM.CFG` from the card's top folder to your computer, as a backup.
 3. Open the app and select **Choose card folder**, then pick the top folder of the card. This opens both the recordings and the settings.
 
-You can also open single video files, or only `__SYSTEM.CFG`. Folder selection on a phone needs a recent system and browser.
+You can also open single video files, or only `__SYSTEM.CFG`. On iPhone and iPad the app asks for files instead of the folder, because iOS copies everything you pick before a page can read it, and a whole card is too much.
 
 ### Recordings
 

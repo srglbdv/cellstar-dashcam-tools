@@ -51,7 +51,7 @@
         <div class="open">
           <input type="file" id="card" webkitdirectory multiple><label class="btn main" for="card" data-i18n="home.chooseFolder">{{home.chooseFolder}}</label>
         </div>
-        <p class="muted" data-i18n="home.openHint">{{home.openHint}}</p>
+        <p class="muted" id="openHint" data-i18n="home.openHint">{{home.openHint}}</p>
       </div>
       <p class="alert" id="homeError" role="alert"></p>
 
