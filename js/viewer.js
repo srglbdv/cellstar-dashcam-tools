@@ -3,7 +3,12 @@
 function toggle() {
   if (!master) return;
   const v = master.video;
-  if (v.paused) { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+  if (v.paused) {
+    if (v.ended) v.currentTime = 0;
+    v.play().catch(() => {});
+    // phones only let sound start from the tap itself
+    if (data.sound) { moveTo(audio, v.currentTime, 0.1); audio.play().catch(() => {}); }
+  } else v.pause();
 }
 const seekTo = t => { if (master) master.video.currentTime = Math.max(0, Math.min(master.duration, t)); };
 const step = n => { if (!master) return; master.video.pause(); seekTo((Math.floor(master.video.currentTime*master.fps + .01) + n + .5) / master.fps); };

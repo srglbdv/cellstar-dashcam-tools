@@ -138,8 +138,8 @@
   #credit a { color:#fff; }
   @container (max-width:520px) {
     .cam b, #stage.pip .cam.small b { left:3px; top:3px; font-size:.5625rem; line-height:1.4; padding:0 4px; }
-    #mini { left:6px; bottom:6px; width:60px; }
-    #stage.side ~ #mini { width:46px; }
+    #mini { left:6px; bottom:6px; width:84px; }
+    #stage.side ~ #mini { width:60px; }
     #credit { font-size:.5rem; }
   }
   #side { overflow:auto; padding:0 6px 6px; margin:0 -6px -6px; }

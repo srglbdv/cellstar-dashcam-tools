@@ -226,10 +226,9 @@ async function load(i, autoplay) {
     data = { gps: avi.gps, gsen: avi.gsen, sound: !!wav };
     master = views.reduce((a,b) => b.duration > a.duration ? b : a);
     master.video.ontimeupdate = () => { sync(); update(); };
-    master.video.onplay = () => { setPlaying(true); tickLoop(); sync(); };
+    master.video.onplay = () => { setPlaying(true); tickLoop(); sync(true); };
     master.video.onpause = () => { setPlaying(false); sync(); };
-    master.video.onseeked = () => { sync(); update(); };
-    master.video.onratechange = sync;
+    master.video.onseeked = () => { sync(true); update(); };
 
     reveal(); $("play").disabled = false; $("seek").disabled = false; $("seek").max = master.duration;
     showNote(clip);
@@ -258,20 +257,47 @@ function arrange() {
   });
 }
 
-// Everything follows the longest video.
-function sync() {
+// The sound is the clock. Jumping it to catch up is heard as a gap, so while playing it is
+// left alone and the silent pictures run slightly faster or slower to stay with it.
+function steer(video, target, rate) {
+  const off = target - video.currentTime;
+  const next = Math.abs(off) < 0.06 ? rate : rate * (1 + Math.max(-0.25, Math.min(0.25, off / 2)));
+  if (Math.abs(video.playbackRate - next) > 0.005) video.playbackRate = next;
+}
+const moveTo = (element, t, slack) => { if (Math.abs(element.currentTime - t) > slack) element.currentTime = t; };
+
+// "jumped" is set when playback starts or the user moves, the only times the sound is repositioned.
+function sync(jumped) {
   if (!master) return;
-  const t = master.video.currentTime, playing = !master.video.paused && !master.video.ended;
-  const follow = (el, duration) => {
-    if (Math.abs(el.currentTime - Math.min(t, duration)) > (playing ? 0.25 : 0.02)) el.currentTime = Math.min(t, duration);
-    el.playbackRate = master.video.playbackRate;
-    if (playing && t < duration - 0.05) { if (el.paused) el.play().catch(() => {}); } else if (!el.paused) el.pause();
-  };
-  for (const v of views) {
-    if (v !== master) follow(v.video, v.duration);
-    v.box.classList.toggle("ended", t > v.duration + 0.2);
+  const main = master.video, t = main.currentTime, playing = !main.paused && !main.ended, rate = +$("rate").value;
+  let clock = t;
+  if (data && data.sound && audio.readyState) {
+    const length = audio.duration || 0;
+    if (audio.playbackRate !== rate) audio.playbackRate = rate;
+    if (playing && t < length - 0.05) {
+      // a gap this wide is not drift: the page was in the background or the sound stalled
+      if (jumped || audio.paused || Math.abs(audio.currentTime - t) > 1.5) moveTo(audio, t, 0.1);
+      if (audio.paused) audio.play().catch(() => {});
+      else if (!audio.seeking) clock = audio.currentTime;
+    } else {
+      if (!audio.paused) audio.pause();
+      if (!playing) moveTo(audio, Math.min(t, length), 0.02);
+    }
   }
-  if (data && data.sound && audio.readyState) follow(audio, audio.duration || 0);
+  if (playing) steer(main, clock, rate); else main.playbackRate = rate;
+  for (const v of views) {
+    v.box.classList.toggle("ended", t > v.duration + 0.2);
+    if (v === master) continue;
+    const video = v.video, at = Math.min(clock, v.duration);
+    if (playing && t < v.duration - 0.05) {
+      if (video.paused) { moveTo(video, at, 0.1); video.play().catch(() => {}); }
+      else if (Math.abs(video.currentTime - at) > 1) video.currentTime = at;
+      else steer(video, at, rate);
+    } else {
+      if (!video.paused) video.pause();
+      moveTo(video, at, 0.02);
+    }
+  }
 }
 
 function update() {
