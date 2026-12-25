@@ -1,0 +1,18 @@
+{
+"header": "CS-91FH",
+"firmware": "0.5.1",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and a separate rear camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней и отдельной задней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить его настройки на русском."
+},
+"settings": {
+  "cameraModeMain@unit.nightVision": 3, "rearCameraMode@0x35.nightVision": 3, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "screen": 0, "icons": 0, "quickRecord@0x36": 0, "rearDisplay": 0, "brightness": 0, "dimmer": 0, "voice": 0, "volume": 1, "videoOut": 1,
+  "speedCameras": 0, "wrongWay": 0, "zone30": 0, "accidentAreas": 0, "accidentRoads": 0, "elementary": 1, "juniorHigh": 1,
+  "departure": 1, "following": 7, "lane": 7, "warningSound": 0,
+  "rearApproach@0x3b": 7, "rearDistance@0x3c": 1,
+  "parkingMode": 2, "parkingSensor": 4,
+  "imageMode": 0
+}
+}

@@ -1,0 +1,14 @@
+{
+"header": "TZ-DR301",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with front, cabin and separate rear cameras, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней, салонной и отдельной задней камерами, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить его настройки на русском."
+},
+"settings": {
+  "cameraModeMain@outside.nightClear": 3, "rearCameraMode@0x35.nightClear": 3, "irLed@0x3a": 0, "gSensor": 4, "audio": 0, "overlay": 0,
+  "screenPlain@basic": 0, "iconsPlain": 0, "cameraView@three": 3, "brightness": 1, "voice": 0,
+  "speedCameras": 0, "wrongWay": 0, "zone30": 0, "accidentAreas": 0, "accidentRoads": 0, "elementary": 1, "juniorHigh": 1,
+  "imageMode": 0
+}
+}

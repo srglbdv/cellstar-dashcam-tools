@@ -1,0 +1,16 @@
+{
+"header": "TZ-D205W",
+"firmware": "0.3.5",
+"features": ["viewer", "settings"],
+"summary": {
+  "en": "A Cellstar dash cam sold through Toyota dealers, with a front camera and a separate rear camera. It is the same hardware as the CSD-790FHG, with a TZ start-up logo and the dealer parking cord; its Japanese-only menu and its settings file match. Here you can read and change its settings in English, and play its recordings with speed, map and G-sensor data.",
+  "ru": "Видеорегистратор Cellstar, который продаётся через дилеров Toyota, с передней и отдельной задней камерой. Это та же аппаратура, что и CSD-790FHG, с заставкой TZ и дилерским кабелем для парковки; меню только на японском и файл настроек совпадают. Здесь можно прочитать и изменить его настройки на русском и смотреть записи вместе со скоростью, картой и данными G-сенсора."
+},
+"settings": {
+  "cameraMode@nightVisionPlus": 3, "recordingMode@wide": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "screen": 0, "icons": 0, "rearDisplay": 0, "brightness": 0, "dimmer": 0, "voice": 0, "volume": 1, "videoOut": 1,
+  "speedCameras": 1, "wrongWay": 1, "zone30": 1, "accidentAreas": 1, "accidentRoads": 1, "elementary": 1, "juniorHigh": 1,
+  "parkingMode": 2, "parkingSensor": 4,
+  "imageMode": 0
+}
+}

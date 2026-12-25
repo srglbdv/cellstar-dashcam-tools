@@ -1,0 +1,15 @@
+{
+"header": "CS-51FR",
+"firmware": "0.6.7",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and an optional rear camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой и дополнительной задней, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить его настройки на русском."
+},
+"settings": {
+  "cameraModeMain@unit.nightClear": 3, "rearCameraMode@0x2c.nightClear": 3, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "rearDisplay": 0, "led": 0, "voice": 0, "volume": 1,
+  "rearApproach@0x38": 7, "rearDistance@0x39": 1,
+  "parkingMode@alt": 1, "parkingSensor": 4
+}
+}

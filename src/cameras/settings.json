@@ -1,0 +1,101 @@
+{
+"menus": {
+  "nightClear": ["ノーマル", "HDR", "ナイトクリア", "HDR ナイトクリア1", "HDR ナイトクリア2", "HDR ナイトクリア3"],
+  "mirror": ["正像", "鏡像"],
+  "irLed": ["オン ディマー", "オン 常時", "オフ"],
+  "recordingMode": ["常時", "常時+イベント"],
+  "screen": ["オン", "オン 時計", "オン 速度", "オフ", "オールオフ"],
+  "rearDisplay": ["オン", "オン 優先", "オフ", "メイン"],
+  "parkingMode": ["オン 常時", "オン モーション", "オン 常時＋イベント", "オン モーション＋イベント", "オフ"],
+  "imageMode": ["高画質", "標準", "長時間", "カスタム"],
+  "cameraView": ["本体カメラ", "別体カメラ", "本体+別体カメラ"],
+  "rearDistance": ["5m", "10m"],
+  "screenBasic": ["オン", "オフ", "オールオフ"],
+  "cameraViewThree": ["車外カメラ", "車内カメラ", "別体カメラ", "車外+車内カメラ", "車外+別体カメラ", "車内+車外カメラ", "車内+別体カメラ", "別体+車外カメラ", "別体+車内カメラ"],
+  "nightVision": ["ノーマル", "HDR", "ナイトビジョン", "HDR ナイトビジョン1", "HDR ナイトビジョン2", "HDR ナイトビジョン3"],
+  "nightCorrection": ["ノーマル", "HDR", "夜間補正", "HDR+夜間補正"],
+  "led": ["オン", "オフ", "オールオフ"],
+  "parkingModeAlt": ["オン 常時", "オン 常時＋イベント", "オン モーション", "オン モーション＋イベント", "オフ"],
+  "nightVisionPlus": ["ノーマル", "HDR", "ナイトビジョン", "HDR+ナイトビジョン 1", "HDR+ナイトビジョン 2", "HDR+ナイトビジョン 3"],
+  "recordingModeWide": ["常時", "常時＋イベント"]
+},
+"groups": [
+  {"key": "recording", "ja": "録画", "settings": {
+    "cameraMode@nightClear": {"offset": "0x15", "ja": "カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "cameraMode@nightVisionPlus": {"offset": "0x15", "ja": "カメラ設定", "options": "cameraMode", "menu": "nightVisionPlus"},
+    "cameraMode@nightVision": {"offset": "0x15", "ja": "カメラ設定", "options": "cameraMode", "menu": "nightVision"},
+    "cameraModeMain@unit.nightClear": {"offset": "0x15", "ja": "本体カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "cameraModeMain@outside.nightClear": {"offset": "0x15", "ja": "車外カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "cameraModeMain@plain.nightVision": {"offset": "0x15", "ja": "カメラ設定", "options": "cameraMode", "menu": "nightVision"},
+    "cameraModeMain@unit.nightCorrection": {"offset": "0x15", "ja": "本体カメラ設定", "options": "cameraModeNight", "menu": "nightCorrection"},
+    "cameraModeMain@unit.nightVision": {"offset": "0x15", "ja": "本体カメラ設定", "options": "cameraMode", "menu": "nightVision"},
+    "cameraModeMain@plain.nightClear": {"offset": "0x15", "ja": "カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "rearCameraMode@0x35.nightClear": {"offset": "0x35", "ja": "別体カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "rearCameraMode@0x35.nightCorrection": {"offset": "0x35", "ja": "別体カメラ設定", "options": "cameraModeNight", "menu": "nightCorrection"},
+    "rearCameraMode@0x2c.nightClear": {"offset": "0x2c", "ja": "別体カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "rearCameraMode@0x35.nightVision": {"offset": "0x35", "ja": "別体カメラ設定", "options": "cameraMode", "menu": "nightVision"},
+    "cabinCameraMode": {"offset": "0x35", "ja": "車内カメラ設定", "options": "cameraMode", "menu": "nightClear"},
+    "rearMirror@0x36": {"offset": "0x36", "ja": "正像鏡像", "options": "mirror", "menu": "mirror"},
+    "rearMirror@0x3e": {"offset": "0x3e", "ja": "正像鏡像", "options": "mirror", "menu": "mirror"},
+    "irLed@0x38": {"offset": "0x38", "ja": "赤外線LED", "options": "irLed", "menu": "irLed"},
+    "irLed@0x3a": {"offset": "0x3a", "ja": "赤外線LED", "options": "irLed", "menu": "irLed"},
+    "recordingMode": {"offset": "0x1e", "ja": "録画モード", "options": "recordingMode", "menu": "recordingMode"},
+    "recordingMode@wide": {"offset": "0x1e", "ja": "録画モード", "options": "recordingMode", "menu": "recordingModeWide"},
+    "gSensor": {"offset": "0x18", "ja": "3Gセンサー感度", "options": "sens"},
+    "audio": {"offset": "0x17", "ja": "音声録音", "options": "onoff"},
+    "overlay": {"offset": "0x1d", "ja": "インポーズ記録", "options": "onoff"},
+    "gps": {"offset": "0x21", "ja": "位置情報取得", "options": "onoff"}
+  }},
+  {"key": "screen", "ja": "画面と音", "settings": {
+    "screen": {"offset": "0x29", "ja": "画面表示", "options": "screen", "menu": "screen"},
+    "screenPlain": {"offset": "0x29", "ja": "画面表示", "options": "screen", "menu": "screen"},
+    "screenPlain@basic": {"offset": "0x29", "ja": "画面表示", "options": "screenBasic", "menu": "screenBasic"},
+    "screenPlain@noLed": {"offset": "0x29", "ja": "画面表示", "options": "screenNoLed", "menu": "screen"},
+    "icons": {"offset": "0x2a", "ja": "アイコン表示", "options": "onoff"},
+    "iconsPlain": {"offset": "0x2a", "ja": "アイコン表示", "options": "onoff"},
+    "quickRecord@0x37": {"offset": "0x37", "ja": "クイック録画ボタン表示", "options": "onoff"},
+    "quickRecord@0x36": {"offset": "0x36", "ja": "クイック録画ボタン表示", "options": "onoff"},
+    "rearDisplay": {"offset": "0x26", "ja": "別体カメラ表示", "options": "rearDisplay", "menu": "rearDisplay"},
+    "cabinDisplay": {"offset": "0x26", "ja": "車内カメラ表示", "options": "cabinDisplay", "menu": "rearDisplay"},
+    "cameraView": {"offset": "0x26", "ja": "カメラ表示", "options": "cameraView", "menu": "cameraView"},
+    "cameraView@three": {"offset": "0x26", "ja": "カメラ表示", "options": "cameraViewThree", "menu": "cameraViewThree"},
+    "brightness": {"offset": "0x27", "ja": "画面明るさ", "options": "brightness"},
+    "dimmer": {"offset": "0x28", "ja": "ディマー", "options": "onoff"},
+    "dimmerLate": {"offset": "0x28", "ja": "ディマー", "options": "onoff"},
+    "led": {"offset": "0x2d", "ja": "LED表示", "options": "led", "menu": "led"},
+    "voice": {"offset": "0x1c", "ja": "ボイス", "options": "onoff"},
+    "volume": {"offset": "0x16", "ja": "音量調整", "options": "volume"},
+    "videoOut": {"offset": "0x2c", "ja": "V-OUT", "options": "onoff"},
+    "videoOutPlain": {"offset": "0x2c", "ja": "V-OUT", "options": "onoff"}
+  }},
+  {"key": "gps", "ja": "GPSおしらせ機能", "note": true, "settings": {
+    "speedCameras": {"offset": "0x34", "ja": "取締機", "options": "onoff"},
+    "wrongWay": {"offset": "0x2e", "ja": "高速道逆走注意エリア", "options": "onoff"},
+    "zone30": {"offset": "0x2f", "ja": "ゾーン30", "options": "onoff"},
+    "accidentAreas": {"offset": "0x30", "ja": "事故多発エリア", "options": "onoff"},
+    "accidentRoads": {"offset": "0x31", "ja": "事故多発路線", "options": "onoff"},
+    "elementary": {"offset": "0x32", "ja": "小学校", "options": "onoff"},
+    "juniorHigh": {"offset": "0x33", "ja": "中学校", "options": "onoff"}
+  }},
+  {"key": "assist", "ja": "安全運転支援機能", "note": true, "settings": {
+    "departure": {"offset": "0x22", "ja": "前車発車警告", "options": "onoff"},
+    "following": {"offset": "0x23", "ja": "車間距離保持警告", "options": "speed"},
+    "lane": {"offset": "0x24", "ja": "車線逸脱警告", "options": "speed"},
+    "warningSound": {"offset": "0x25", "ja": "警告音", "options": "onoff"}
+  }},
+  {"key": "rearAssist", "ja": "安全運転支援機能（別体カメラ）", "note": true, "settings": {
+    "rearApproach@0x3b": {"offset": "0x3b", "ja": "後車接近警告", "options": "speed"},
+    "rearApproach@0x38": {"offset": "0x38", "ja": "後車接近警告", "options": "speed"},
+    "rearDistance@0x3c": {"offset": "0x3c", "ja": "判定距離", "options": "rearDistance", "menu": "rearDistance"},
+    "rearDistance@0x39": {"offset": "0x39", "ja": "判定距離", "options": "rearDistance", "menu": "rearDistance"}
+  }},
+  {"key": "parking", "ja": "パーキングモード", "settings": {
+    "parkingMode": {"offset": "0x1f", "ja": "パーキングモード", "options": "parkingMode", "menu": "parkingMode"},
+    "parkingMode@alt": {"offset": "0x1f", "ja": "パーキングモード", "options": "parkingModeAlt", "menu": "parkingModeAlt"},
+    "parkingSensor": {"offset": "0x20", "ja": "パーキングモード感度", "options": "sens"}
+  }},
+  {"key": "image", "ja": "画像モード", "settings": {
+    "imageMode": {"offset": "0x10", "ja": "画像モード設定", "options": "imageMode", "menu": "imageMode", "readOnly": true}
+  }}
+]
+}
