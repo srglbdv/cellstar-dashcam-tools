@@ -122,7 +122,8 @@ async function openFiles(list) {
   if (!files.length) return;
   // by name first, then by contents: a settings file is exactly 64 bytes
   const config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name)) || files.find(f => f.size === 64);
-  const others = files.filter(f => f !== config && !f.name.startsWith("."));
+  // .TMP is room the camera keeps for later. It can still hold old footage, possibly someone else's.
+  const others = files.filter(f => f !== config && !f.name.startsWith(".") && !/\.tmp$/i.test(f.name));
   const avi = await Promise.all(others.map(async f => isVideo(f) || await isAVI(f)));
   const videos = others.filter((f, i) => avi[i]);
   if (config) await CameraSettings.load(config);
@@ -131,7 +132,6 @@ async function openFiles(list) {
     const view = document.body.dataset.view;
     // say what arrived: on a phone that is often not what was tapped
     const names = files.slice(0, 3).map(f => `${f.name || "?"} (${f.size})`).join(", ");
-    // the camera keeps room for future files under .TMP names
     const empty = files.every(f => /\.tmp$/i.test(f.name));
     notice($(view === "settings" ? "cfgError" : view === "recordings" ? "viewError" : "homeError"), () => tr(empty ? "home.emptySlot" : "home.wrongFiles", { names }));
     return;

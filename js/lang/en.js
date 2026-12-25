@@ -35,7 +35,7 @@ I18N.en = {
 "home.count": {"one": "{n} recording", "other": "{n} recordings"},
 "home.range": "{first} to {last}",
 "home.nothing": "No recordings or settings file were found there. Choose the top folder of the card.",
-"home.emptySlot": "The page received an empty slot, not a recording ({names}). If you tapped a recording, your device handed over the wrong file from the card. Copy the recording to the device first (in Files, “On My iPhone”), then choose it there.",
+"home.emptySlot": "That is an empty slot the camera reserved, not a recording ({names}). Choose an .AVI file, for example from INFINITE, named NNF_ or PNF_ and the date. If you did tap one, your device handed over the wrong file: copy the recording to the device first (in Files, “On My iPhone”), then choose it there.",
 "home.wrongFiles": "Choose AVI recordings or the __SYSTEM.CFG file. The page received: {names}.",
 
 "about.title": "Supported cameras",
