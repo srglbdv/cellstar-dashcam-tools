@@ -81,6 +81,8 @@ input[type="file"]:focus-visible + label { outline:3px solid var(--action); outl
 .opened { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 16px;
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
 .opened p { overflow-wrap:anywhere; }
+.gps { flex-basis:100%; margin:0; font-size:.9rem; }
+.gps.stale { color:var(--alert); }
 .tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
 .tile { display:flex; flex-direction:column; gap:8px; padding:20px; border:2px solid var(--action); border-radius:var(--radius);
   background:var(--surface); color:var(--ink); text-decoration:none; }

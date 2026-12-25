@@ -1,6 +1,6 @@
 # Cellstar dash cam tools
 
-Watch the recordings of a Cellstar dash cam and change its settings in English or Russian. The camera's menu is in Japanese; this app does both jobs in your browser. Supported model: **CSD-790FHG**.
+Watch the recordings of a Cellstar dash cam and change its settings in English or Russian. The camera's menu is in Japanese; this app does both jobs in your browser. Supported models: **CSD-790FHG** and **TZ-D205W** (the Toyota-dealer version of the same camera).
 
 **Open the app: [English](https://srglbdv.github.io/cellstar-dashcam-tools/) · [Русский](https://srglbdv.github.io/cellstar-dashcam-tools/ru/)**
 
@@ -68,7 +68,7 @@ The `index.html` files are generated. Edit the sources, then run `python3 tools/
 
 ## Compatibility
 
-Only the CSD-790FHG is supported so far. The settings layout and recording format were mapped for firmware V0.4.4.
+The CSD-790FHG (firmware V0.4.4) and the TZ-D205W (firmware V0.3.5) are supported. The two are the same Cellstar hardware; the TZ-D205W is sold through Toyota dealers with a TZ start-up logo and a dealer parking cord. They share the recording format and the `__SYSTEM.CFG` layout — the settings file differs only in the model name it begins with and its factory defaults (the TZ ships with the GPS alerts off). The TZ-D205W has no driver-assist menu, so that section is not shown for it.
 
 ## File format
 

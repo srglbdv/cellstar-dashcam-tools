@@ -28,6 +28,8 @@ I18N.en = {
 "home.cfgReady": "__SYSTEM.CFG is ready to edit.",
 "home.camera": "Camera identified:",
 "home.firmware": "firmware V{version}",
+"home.gps": "GPS alert data on the card: {date}.",
+"home.gpsStale": "GPS alert data on the card: {date} — out of date. Cellstar updates it monthly, free, through MyCellstar.",
 "home.aboutCamera": "About this camera",
 "home.chooseFiles": "Choose files",
 "home.moreFiles": "Choose more files",

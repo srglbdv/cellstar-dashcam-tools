@@ -50,12 +50,26 @@ const depth = f => (f.webkitRelativePath || f.name).split("/").length;
 const findSettings = files => files.filter(f => f.name.toUpperCase() === "__SYSTEM.CFG").sort((a, b) => depth(a) - depth(b))[0];
 
 let cardName = "", version = null;
-// VERSION.TXT on the card starts with the model and its firmware, e.g. "CSD-790FHG V0.4.4".
+// VERSION.TXT on the card starts with the model and firmware, then the GPS alert database,
+// e.g. "CSD-790FHG V0.4.4" and "GpsDB 2019010102" (a YYYYMMDD stamp with a daily suffix).
 async function readVersion(files) {
   const file = files.filter(f => f.name.toUpperCase() === "VERSION.TXT").sort((a, b) => depth(a) - depth(b))[0];
   if (!file) return null;
-  const found = /^(\S+) V([\d.]+)/.exec(await file.slice(0, 64).text().catch(() => ""));
-  return found && { model: found[1], firmware: found[2] };
+  const text = await file.slice(0, 128).text().catch(() => "");
+  const found = /^(\S+) V([\d.]+)/.exec(text);
+  if (!found) return null;
+  const db = /GpsDB\s+(\d{4})(\d{2})/.exec(text);
+  return { model: found[1], firmware: found[2], gps: db && `${db[1]}-${db[2]}` };
+}
+// The card's GPS alert database (GPSおしらせ). Cellstar refreshes it monthly, so flag an old one.
+function showGps() {
+  const gps = version && version.gps;
+  $("gpsNote").hidden = !gps;
+  if (!gps) return;
+  const [y, m] = gps.split("-").map(Number), now = new Date();
+  const stale = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) > 12;
+  $("gpsNote").textContent = tr(stale ? "home.gpsStale" : "home.gps", { date: gps });
+  $("gpsNote").classList.toggle("stale", stale);
 }
 // Says which camera the settings file belongs to.
 function showCamera() {
@@ -86,6 +100,7 @@ function status() {
   setTile("cfgTile", config, "#settings");
 
   showCamera();
+  showGps();
   $("recBadge").hidden = !count; $("recBadge").textContent = count;
   $("cfgBadge").hidden = !config;
 }

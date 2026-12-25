@@ -28,6 +28,8 @@ I18N.ru = {
 "home.cfgReady": "__SYSTEM.CFG готов к редактированию.",
 "home.camera": "Камера определена:",
 "home.firmware": "прошивка V{version}",
+"home.gps": "Данные GPS-оповещений на карте: {date}.",
+"home.gpsStale": "Данные GPS-оповещений на карте: {date} — устарели. Cellstar обновляет их ежемесячно и бесплатно через MyCellstar.",
 "home.aboutCamera": "Об этой камере",
 "home.chooseFiles": "Выбрать файлы",
 "home.moreFiles": "Выбрать ещё файлы",

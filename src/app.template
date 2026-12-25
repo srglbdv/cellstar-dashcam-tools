@@ -61,6 +61,7 @@
           <p><span class="muted" data-i18n="home.opened">{{home.opened}}</span> <b id="cardName"></b>
             <span id="camera" hidden><span class="muted" data-i18n="home.camera">{{home.camera}}</span> <b id="cameraName" translate="no"></b>
               <a id="cameraPage" data-i18n="home.aboutCamera">{{home.aboutCamera}}</a></span></p>
+          <p class="muted gps" id="gpsNote" hidden></p>
           <div class="open">
             <input type="file" id="card2" webkitdirectory multiple><label class="btn" for="card2" data-i18n="home.another">{{home.another}}</label>
             <button type="button" class="btn" id="closeCard" data-i18n="home.close">{{home.close}}</button>
