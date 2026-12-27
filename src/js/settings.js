@@ -72,8 +72,8 @@ function render() {
       section.append(el("div", {className: "row", id: "r" + off},
         el("h3", {className: "name"}, nameOf(setting), ja(setting.ja)),
         el("p", {className: "help", textContent: tr(`set.${setting.key}.help`)}),
-        el("div", {className: "meta"}, el("small", {textContent: tr("cfg.factory", { value: optionsOf(setting)[setting.factory] })}),
-          el("small", {id: "w" + off}), ...(setting.readOnly ? [] : [reset])),
+        el("div", {className: "meta"}, el("small", {textContent: setting.factory === null ? tr("cfg.factoryUnknown") : tr("cfg.factory", { value: optionsOf(setting)[setting.factory] })}),
+          el("small", {id: "w" + off}), ...(setting.readOnly || setting.factory === null ? [] : [reset])),
         el("div", {className: "control"}, control(setting),
           ...(setting.jaOptions ? [el("small", {id: "j" + off, className: "shown", lang: "ja"})] : []))));
     }
@@ -97,7 +97,7 @@ function preview() {
   $("rear").setAttribute("class", rear === 1 || rear === 3 ? "" : "inset");
   const words = [null, ["12:34", tr("screen.clock")], ["48", tr("unit.kmh")], ["", tr("screen.notShown")], ["", tr("screen.allOff")]][screen];
   $("big").replaceChildren(...(words ? [words[0], el("small", {textContent: words[1]})] : []));
-  $("icons").style.display = screen < 3 && at("icons") === 0 ? "" : "none";
+  $("icons").style.display = screen < 3 && at("icons") < (view.iconsOff ?? 1) ? "" : "none";
   $("screen").style.filter = `brightness(${[1, .9, .8, .7][at("brightness")] ?? 1})`;
   const text = tr("screen.caption", { what: tr("screen.states")[screen] ?? tr("screen.unknown") });
   $("caption").textContent = text;
@@ -125,7 +125,7 @@ function update() {
       for (const radio of $("s" + off).querySelectorAll("input")) radio.checked = Number(radio.value) === value;
     else $("s" + off).value = value;
     if (setting.jaOptions) $("j" + off).textContent = setting.jaOptions[value] ? "カメラ表示: " + setting.jaOptions[value] : "";
-    const differs = value !== setting.factory && !setting.readOnly;
+    const differs = setting.factory !== null && value !== setting.factory && !setting.readOnly;
     if ($("d" + off)) $("d" + off).hidden = !differs;
     offFactory += differs;
   }

@@ -6,10 +6,11 @@
   "ru": "Видеорегистратор Cellstar с передней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить его настройки на русском."
 },
 "settings": {
-  "cameraModeMain@plain.nightVision": 3, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
-  "iconsPlain": 0, "brightness": 0, "dimmer": 0, "voice": 0, "volume": 1, "videoOutPlain": 1,
+  "cameraModeMain@plain.nightVision": 3, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "screenPlain": 0, "iconsPlain": 0, "vinDisplay": 0, "brightness": 0, "dimmer": 0, "voice": 0, "volume": 1, "videoOutPlain": 1,
   "speedCameras": 0, "wrongWay": 0, "zone30": 0, "accidentAreas": 0, "accidentRoads": 0, "elementary": 1, "juniorHigh": 1,
   "departure": 1, "following": 7, "lane": 7, "warningSound": 0,
+  "parkingMode": 2, "parkingSensor": 4,
   "imageMode": 0
 }
 }

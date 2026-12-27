@@ -1,0 +1,18 @@
+{
+"header": "CD-50",
+"firmware": "0.0.5",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and a separate rear camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней и отдельной задней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@unit.nightClear": 3, "rearCameraMode@0x34.nightClear": 3, "recordingMode@0x1e": 1, "timelapse@0x3d": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "screen": 0, "iconSize": 0, "quickRecord@0x35": 0, "rearDisplay": 0, "brightness": 1, "dimmerLate": 0, "voice": 0, "volume": 1, "videoOut": 1,
+  "speedCameras@0x33": 0, "wrongWay@0x2d": 0, "zone30@0x2e": 0, "accidentAreas@0x2f": 0, "accidentRoads@0x30": 0, "elementary@0x31": 1, "juniorHigh@0x32": 1,
+  "disasterTop@0x36": 0, "disasterHigh@0x37": 0, "disasterNormal@0x38": 1,
+  "departure": 1, "following": 7, "lane": 7, "warningSound": 0,
+  "rearApproach@0x3a": 7, "rearDistance@0x3b": 1, "rearSound@0x39": 0,
+  "parkingTrigger@0x1f": 1, "parkingSensor@0x20": 4, "parkingButton": 0, "parkingImage@0x3e": 2
+}
+}

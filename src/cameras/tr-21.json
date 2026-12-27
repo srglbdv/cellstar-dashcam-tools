@@ -1,0 +1,14 @@
+{
+"header": "TR-21",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@plain.nightCorrection": 1, "zoom@0x1f": 0, "recordingMode@0x24": 1, "gSensor": 4, "audio": 0, "overlay@0x22": 0, "gps@0x27": 0,
+  "screenPlain@0x20.clockLast": 0, "iconsPlain@0x21": 0, "brightness@0x1c": 1, "dimmer@0x1d": 0, "voice@0x1e": 0, "volume": null,
+  "parkingMode@0x25.alt": 1, "parkingSensor@0x26": 4,
+  "imageMode": 0
+}
+}

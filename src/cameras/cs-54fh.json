@@ -1,0 +1,15 @@
+{
+"header": "CS-54FH",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and a separate rear camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней и отдельной задней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@unit.nightCorrection": 1, "rearCameraMode@0x35.nightCorrection": 1, "recordingMode@0x1e": 1, "frameRate@0x3d": 0, "timelapse@0x3b": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "screenPlain": 0, "iconsPlain": 0, "rearDisplay": 0, "brightness": 1, "dimmerLate": 0, "voice": 0, "volume": 1,
+  "speedCameras": 0, "wrongWay": 0, "zone30": 0, "accidentAreas": 0, "accidentRoads": 0, "elementary": 1, "juniorHigh": 1,
+  "disasterTop@0x37": 0, "disasterHigh@0x38": 0, "disasterNormal@0x39": 1,
+  "parkingTrigger@0x1f": 1, "parkingSensor@0x20": 4, "parkingTimer@0x3f": 7, "parkingNotice@0x3e": 1, "parkingImage@0x3c": 2
+}
+}

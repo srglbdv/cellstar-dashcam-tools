@@ -37,7 +37,7 @@ for (const camera of CAMERAS) test(`${camera.header}: a choice changes its own b
 
 for (const camera of CAMERAS) test(`${camera.header}: factory values leave the rest alone`, () => {
   const before = new Uint8Array(64).fill(77), after = Config.withFactory(before, camera);
-  const editable = Config.settings(camera).filter(s => !s.readOnly);
+  const editable = Config.settings(camera).filter(s => !s.readOnly && s.factory !== null);
   assert.deepEqual(differing(before, after), editable.map(s => s.off).sort((a, b) => a - b));
   for (const s of editable) assert.equal(after[s.off], s.factory, s.key);
 });

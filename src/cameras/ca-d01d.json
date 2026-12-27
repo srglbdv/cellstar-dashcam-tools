@@ -1,0 +1,15 @@
+{
+"header": "CA-D01D",
+"firmware": "0.0.2",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and an optional rear camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой и дополнительной задней, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@unit.nightClear": 3, "rearCameraMode@0x2c.nightClear": 3, "unitMirror@0x2e": 0, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "rearDisplay": 0, "led": 0, "voice": 0, "volume": 1,
+  "rearApproach@0x38": 7, "rearDistance@0x39": 1, "rearSound@0x37": 0,
+  "parkingMode@alt": 1, "parkingSensor": 4
+}
+}

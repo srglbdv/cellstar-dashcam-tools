@@ -8,9 +8,10 @@ const Config = {
     .map(setting => ({ ...setting, off: Number(setting.offset) })),
   // Both return a changed copy. Bytes we don't map are carried over untouched.
   with(bytes, off, value) { const copy = bytes.slice(); copy[off] = value; return copy; },
+  // A factory value of null is not known, so that byte stays as it is.
   withFactory(bytes, camera) {
     const copy = bytes.slice();
-    for (const { off, readOnly, factory } of Config.settings(camera)) if (!readOnly) copy[off] = factory;
+    for (const { off, readOnly, factory } of Config.settings(camera)) if (!readOnly && factory !== null) copy[off] = factory;
     return copy;
   },
 };

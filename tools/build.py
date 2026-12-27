@@ -33,17 +33,26 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_repeats)
 
 
+# Screen lists that differ from the five-choice one: what each choice shows, in that list's numbering.
+SCREEN_STATES = {"screenClock": [0, 3, 1, 4], "screenClockLast": [0, 3, 4, 1], "screenOffSecond": [0, 3, 1, 2, 4],
+                 "screenThree": [0, 3, 1], "onoff": [0, 3]}
+
+
 def preview_of(groups):
     """Which bytes the drawing of the camera's screen follows, or None when it cannot show this camera."""
     found = {s["key"]: s for g in groups for s in g["settings"]}
     screen = found.get("screen") or found.get("screenPlain")
-    if not screen or found.get("cameraView", {}).get("options") == "cameraViewThree":
+    icons = next((found[k] for k in ("icons", "iconsPlain", "iconSize") if k in found), None)
+    if not (screen and icons and "brightness" in found) or screen["options"] == "screenRadar":
         return None
-    icons = found.get("icons") or found["iconsPlain"]
+    if found.get("cameraView", {}).get("options") in ("cameraViewThree", "cameraViewRca"):
+        return None
     view = {"screen": screen["offset"], "brightness": found["brightness"]["offset"], "icons": icons["offset"]}
-    if screen["options"] == "screenBasic":
-        view["screenStates"] = [0, 3, 4]  # its three choices, in the numbering of the five-choice list
-    for key in ("rearDisplay", "cabinDisplay", "cameraView"):
+    if screen["options"] in SCREEN_STATES:
+        view["screenStates"] = SCREEN_STATES[screen["options"]]
+    if icons["options"] == "iconSize":
+        view["iconsOff"] = 2  # small, large, off
+    for key in ("rearDisplay", "vinDisplay", "cabinDisplay", "cameraView"):
         if key in found:
             view["rear"] = found[key]["offset"]
     if "cameraView" in found:
@@ -54,7 +63,7 @@ def preview_of(groups):
 
 
 def expand(camera, catalogue):
-    """A camera file only names its settings and their factory values; settings.json says the rest."""
+    """A camera file only names its settings and their factory values (null: not known); settings.json says the rest."""
     known = {key for group in catalogue["groups"] for key in group["settings"]}
     if camera["settings"].keys() - known:
         raise SystemExit(f'{camera["header"]}: not in settings.json: {sorted(camera["settings"].keys() - known)}')
@@ -76,7 +85,7 @@ def expand(camera, catalogue):
 def check(camera, words):
     """Stops the build when a profile cannot be right."""
     name, taken = camera["header"], {}
-    if not re.fullmatch(r"[A-Z0-9-]{1,16}", name):
+    if not re.fullmatch(r"[A-Za-z0-9-]{1,16}", name):
         raise SystemExit(f"{name}: not a model name")
     for setting in (s for g in camera["groups"] for s in g["settings"]):
         key, offset, choices = setting["key"], int(setting["offset"], 16), words["opt." + setting["options"]]
@@ -85,7 +94,7 @@ def check(camera, words):
         if offset in taken:
             raise SystemExit(f"{name}: {key} and {taken[offset]} share byte {offset:#x}")
         taken[offset] = key
-        if not 0 <= setting["factory"] < len(choices):
+        if setting["factory"] is not None and not 0 <= setting["factory"] < len(choices):
             raise SystemExit(f"{name}: {key} has no choice number {setting['factory']}")
         if len(setting.get("jaOptions", choices)) != len(choices):
             raise SystemExit(f"{name}: {key} has a different number of Japanese and translated choices")
@@ -137,11 +146,12 @@ def settings_table(camera, code, text):
             key, choices = setting["key"], words["opt." + setting["options"]]
             english = "" if code == "en" else f'<small lang="en">{esc(text["en"][f"set.{key}.name"])}</small>'
             readonly = f'<small>{esc(words["model.readOnly"])}</small>' if setting.get("readOnly") else ""
+            factory = words["model.factoryUnknown"] if setting["factory"] is None else choices[setting["factory"]]
             rows.append(
                 f'          <tr><td><b>{esc(words[f"set.{key}.name"])}</b><small lang="ja">{esc(setting["ja"])}</small>{english}'
                 f'{esc(words[f"set.{key}.help"])}{readonly}</td>'
                 f'<td data-label="{html.escape(words["model.choices"])}">{esc(" · ".join(choices))}</td>'
-                f'<td data-label="{html.escape(words["model.factory"])}">{esc(choices[setting["factory"]])}</td></tr>')
+                f'<td data-label="{html.escape(words["model.factory"])}">{esc(factory)}</td></tr>')
         note = words.get(f'section.{group["key"]}.note') if group.get("note") else None
         groups.append(
             f'      <h3>{esc(words["section." + group["key"]])}<span lang="ja">{esc(group["ja"])}</span></h3>\n'

@@ -1,0 +1,13 @@
+{
+"header": "CSD-690FHRa",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and a cabin camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой и камерой салона, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@plain.nightVision": null, "cabinCamera": null, "recordingMode": null, "gSensor": null, "audio": null, "overlay": null, "gps": null,
+  "voice": null, "volume": null,
+  "parkingMode@three": null, "parkingSensor": null
+}
+}

@@ -1,6 +1,6 @@
 # Cellstar dash cam tools
 
-Watch the recordings of a Cellstar dash cam and change its settings in English or Russian. The camera's menu is in Japanese; this app does both jobs in your browser. It supports the **CSD-790FHG**, the **TZ-D205W** (the Toyota-dealer version of the same camera) and [35 more models](#compatibility).
+Watch the recordings of a Cellstar dash cam and change its settings in English or Russian. The camera's menu is in Japanese; this app does both jobs in your browser. It supports the **CSD-790FHG**, the **TZ-D205W** (the Toyota-dealer version of the same camera) and [91 more models](#compatibility).
 
 **Open the app: [English](https://srglbdv.github.io/cellstar-dashcam-tools/) · [Русский](https://srglbdv.github.io/cellstar-dashcam-tools/ru/)**
 
@@ -34,12 +34,13 @@ On macOS, `cp -X` copies the file without adding extra metadata to the card.
 ## What you can change
 
 - **Recording:** front camera mode, recording mode, G-sensor sensitivity, audio, date and speed overlay, GPS
-- **Screen and sound:** screen, icons, rear camera display, brightness, night dimmer, voice, volume, video output
+- **Screen and sound:** screen, icons, rear or cabin camera display, brightness, night dimmer, voice, volume, video output
 - **GPS alerts:** speed cameras, wrong-way zones, 30 km/h zones, accident areas and roads, schools (Japan only)
-- **Driver assist:** departure, following distance and lane warnings
-- **Parking mode:** recording mode and sensitivity
+- **Disaster alerts:** which classes of official warnings are shown (Japan only)
+- **Driver assist:** departure, following distance, lane and rear approach warnings
+- **Parking mode:** recording mode, sensitivity and timer
 
-Image quality mode is shown but cannot be changed here, because changing it formats the card. Change it on the camera.
+Each model shows only the settings it has. Image quality, and on some models the parking recording area and parking picture quality, are shown but cannot be changed here, because changing them formats the card. Change them on the camera.
 
 ## Privacy
 
@@ -67,7 +68,7 @@ node --test tests/*.test.js          # settings file and recordings
 
 A push to `main` runs the tests and publishes the site if they pass (`.github/workflows/site.yml`).
 
-**Adding a camera:** add its file in `src/cameras/`, listing its settings by their names in `settings.json`. Where models differ, a name has a variant after `@`, such as `irLed@0x38`. If a setting or variant is new, add it to `settings.json` and its text to both language files. The model's pages and its entry in the camera list follow from that file. Add a model only after confirming its settings positions.
+**Adding a camera:** add its file in `src/cameras/`, listing its settings by their names in `settings.json`. Where models differ, a name has a variant after `@`, such as `irLed@0x38`. A factory value that is not known is `null`. If a setting or variant is new, add it to `settings.json` and its text to both language files. The model's pages and its entry in the camera list follow from that file. Add a model only after confirming its settings positions.
 
 ## Compatibility
 
@@ -78,13 +79,15 @@ The CSD-790FHG (firmware V0.4.4) and the TZ-D205W (firmware V0.3.5) are supporte
 If a setting does not match your camera's menu, please [open an issue](https://github.com/srglbdv/cellstar-dashcam-tools/issues).
 
 - **Settings and recordings:** GL-03AP, TR-790
-- **Settings only:** AG423-DRC, CD-20, CD-30, CS-31F, CS-32FH, CS-33FH, CS-360FH, CS-361FHT, CS-41FH, CS-51FR, CS-52FRW, CS-61FH, CS-71FW, CS-72FH, CS-91FH, CS-92WQH, DCW365RM, DCW795RM, DR-C2-VW, DR2CH-LS, GL-05AP, TR-31, TR-33, TR-361, TR-36W, TR-41, TR-61, TR-72, TZ-D201, TZ-D202, TZ-D215W, TZ-D305W, TZ-DR301
+- **Settings only (89):** AG423-DRC, CA-D01D, CD-20, CD-30, CD-50, CLS-361FHT, CLS-361FHTR, CS-1000SM, CS-2000SM, CS-21FH, CS-23FH, CS-24FB, CS-31F, CS-32FH, CS-33FH, CS-360FH, CS-361FHT, CS-363FH, CS-364FH, CS-41FH, CS-51FR, CS-52FRW, CS-53FH, CS-54FH, CS-61FH, CS-691FH, CS-71FW, CS-72FH, CS-81WQH, CS-91FH, CS-92WQH, CS-93FH, CS-E100, CS-E200, CS-N210, CS-P220, CSD-570FH, CSD-600FHR, CSD-610FHR, CSD-630FH, CSD-670FH, CSD-690FHR, CSD-690FHRa, CSD-750FHG, DCW-670, DCW-670a, DCW-690, DCW215RM, DCW335RM, DCW365RM, DCW795RM, DM-10, DR-C1-VW, DR-C2-VW, DR2CH-LS, GAL-01SP, GL-05AP, GR-001, RD-40, RD-60, TR-21, TR-220, TR-23, TR-31, TR-33, TR-361, TR-36W, TR-41, TR-54, TR-61, TR-610, TR-670, TR-690, TR-72, TR-750, TZ-D101, TZ-D102, TZ-D201, TZ-D202, TZ-D203M, TZ-D203MW, TZ-D204, TZ-D206, TZ-D215W, TZ-D305W, TZ-DR225, TZ-DR301, TZ-DR600, YCD-18FHR
 
-The app does not change settings that it does not show.
+The CSD-690FHRa and DCW-670a are listed separately from the models without the “a”, because their settings files carry that name.
+
+For a few settings the manual gives no factory value; the app says so and leaves them alone when you restore factory values. It does not change settings that it does not show.
 
 ## File format
 
-`__SYSTEM.CFG` is 64 bytes. Bytes `0x00`–`0x0F` hold the model name, padded with zeros. Each setting is one byte, and there is no checksum. The app leaves bytes it does not list unchanged. This table is for the CSD-790FHG; most other models use the same positions, with different factory values and some different choices.
+`__SYSTEM.CFG` is 64 bytes. Bytes `0x00`–`0x0F` hold the model name, padded with zeros. Each setting is one byte, and there is no checksum. The app leaves bytes it does not list unchanged. This table is for the CSD-790FHG.
 
 | Offset | Setting | Camera menu | Values | Factory |
 |---|---|---|---|---|
@@ -121,26 +124,12 @@ The app does not change settings that it does not show.
 
 On cameras with 夜間補正 (night correction), camera mode is 0 Normal, 1 HDR, 2 Night correction, 3 HDR + night correction.
 
-Positions that other models use differently or in addition:
+Other models start from the same layout, with different factory values and some different choices, and use further positions for what they have in addition. Two groups differ more:
 
-| Offset | Setting | Camera menu | Values | Models |
-|---|---|---|---|---|
-| 0x26 | Cameras on the display | カメラ表示 | 0 Front, 1 Rear, 2 Front + rear; nine combinations on three-camera models | CD-20, CD-30, CS-32FH, CS-33FH, CS-361FHT, CS-92WQH, TR-33, TR-361, TZ-DR301 |
-| 0x26 | Cabin camera display | 車内カメラ表示 | 0 On, 1 Cabin large, 2 Off, 3 Cabin only | CS-360FH, CS-61FH, TR-36W, TR-61 |
-| 0x2c | Camera mode (rear) | 別体カメラ設定 | as 0x15 | CS-51FR, CS-52FRW, CS-71FW, TZ-D201 |
-| 0x2d | LED lamp | LED表示 | 0 On, 1 Off, 2 All off | CS-51FR, CS-52FRW, CS-71FW, TZ-D201 |
-| 0x35 | Camera mode (rear) | 別体カメラ設定 | as 0x15 | CD-20, CD-30, CS-32FH, CS-33FH, CS-361FHT, CS-91FH, CS-92WQH, DR-C2-VW, GL-05AP, TR-33, TR-361, TZ-D305W, TZ-DR301 |
-| 0x35 | Camera mode (cabin) | 車内カメラ設定 | as 0x15 | CS-360FH, CS-61FH, TR-36W, TR-61 |
-| 0x36 | Quick-record button | クイック録画ボタン表示 | 0 On, 1 Off | CS-91FH, DR-C2-VW, GL-05AP, TZ-D305W |
-| 0x36 | Rear mirror image | 正像鏡像 | 0 As seen, 1 Mirrored | AG423-DRC, CS-41FH, TR-41 |
-| 0x37 | Quick-record button | クイック録画ボタン表示 | 0 On, 1 Off | AG423-DRC, CS-41FH, TR-41 |
-| 0x38 | Infrared light | 赤外線LED | 0 Timer, 1 Always, 2 Off | AG423-DRC, CS-41FH, TR-41 |
-| 0x38 | Rear approach warning | 後車接近警告 | as 0x23 | CS-51FR, CS-52FRW, CS-71FW, TZ-D201 |
-| 0x39 | Rear approach distance | 判定距離 | 0 5 m, 1 10 m | CS-51FR, CS-52FRW, CS-71FW, TZ-D201 |
-| 0x3a | Infrared light | 赤外線LED | 0 Timer, 1 Always, 2 Off | CD-30, CS-360FH, CS-361FHT, CS-61FH, DCW365RM, TR-361, TR-36W, TR-61, TZ-DR301 |
-| 0x3b | Rear approach warning | 後車接近警告 | as 0x23 | CS-33FH, CS-91FH, DR-C2-VW, GL-05AP, TR-33, TZ-D305W |
-| 0x3c | Rear approach distance | 判定距離 | 0 5 m, 1 10 m | CD-20, CS-33FH, CS-91FH, CS-92WQH, DR-C2-VW, GL-05AP, TR-33, TZ-D305W |
-| 0x3e | Rear mirror image | 正像鏡像 | 0 As seen, 1 Mirrored | CD-20, CS-32FH, CS-33FH, CS-92WQH, TR-33 |
+- **CD-50, CS-93FH, RD-40, RD-60, TZ-DR600:** the GPS alerts are one byte earlier, at `0x2d`–`0x33`.
+- **Smaller models such as the CS-21FH, CS-23FH, CSD-670FH and TZ-D204**, the CS-E100 and CS-E200, and the CSD-570FH, CSD-610FHR, CSD-630FH, TR-610 and GAL-01SP have orders of their own.
+
+Do not assume a position from a similar model. [`src/cameras/settings.json`](src/cameras/settings.json) has the position and the Japanese choices of every setting, and each model’s file beside it names the ones it uses.
 
 ## Disclaimer
 

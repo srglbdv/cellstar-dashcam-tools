@@ -1,0 +1,14 @@
+{
+"header": "CSD-570FH",
+"firmware": "0.6.4",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "zoom@0x21": 0, "recordingMode@0x28": null, "audio@0x1e": 0, "gps@0x29": 0,
+  "screenPlain@0x18.onoff": 0, "iconsPlain@0x19": 0, "brightness@0x20": 1, "dimmer@0x17": 0, "voice@0x13": 0, "volume@0x1f": 1, "videoOutPlain@0x1a": 1,
+  "parkingMode@0x1d.three": 2
+}
+}

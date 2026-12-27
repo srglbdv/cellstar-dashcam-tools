@@ -8,8 +8,8 @@
 },
 "settings": {
   "cameraModeMain@outside.nightClear": 3, "cabinCameraMode": 3, "irLed@0x3a": 0, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
-  "screenPlain@basic": 0, "iconsPlain": 0, "cabinDisplay": 0, "brightness": 1, "dimmerLate": 0, "voice": 0, "volume": 1, "videoOutPlain": 1,
-  "parkingSensor": 4,
+  "screenPlain@clock": 0, "iconsPlain": 0, "cabinDisplay": 0, "brightness": 1, "dimmerLate": 0, "voice": 0, "volume": 1, "videoOutPlain": 1,
+  "parkingMode@alt": 1, "parkingSensor": 4,
   "imageMode": 0
 }
 }

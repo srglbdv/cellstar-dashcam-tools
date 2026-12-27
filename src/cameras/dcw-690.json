@@ -1,0 +1,13 @@
+{
+"header": "DCW-690",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar dash cam with a front camera and a cabin camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Видеорегистратор Cellstar с передней камерой и камерой салона, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@plain.nightVision": 3, "cabinCamera": 0, "recordingMode": 0, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "voice": 0, "volume": 1,
+  "parkingMode@three": 2, "parkingSensor": 4
+}
+}

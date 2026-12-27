@@ -1,0 +1,16 @@
+{
+"header": "TZ-D203MW",
+"firmware": "2.0.0",
+"features": ["settings"],
+"summary": {
+  "en": "A Cellstar mirror dash cam with a rear camera and an optional front camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
+  "ru": "Зеркало-видеорегистратор Cellstar с задней камерой и дополнительной передней, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+},
+"settings": {
+  "cameraModeMain@front.nightClear": 3, "rearCameraMode@0x35.rearToyota.nightClear": 3, "recordingMode": 1, "gSensor": 4, "audio": 0, "overlay": 0, "gps": 0,
+  "iconsGuide": 0, "monitorView": 0, "subLayout": 0, "brightness": 1, "dimmerLate": 0, "ledPlain": 0, "voice": 0, "volume": 1,
+  "speedCameras": 0, "wrongWay": 0, "zone30": 0, "accidentAreas": 0, "accidentRoads": 0, "elementary": 1, "juniorHigh": 1,
+  "rearApproach@0x3b": 7, "rearDistance@0x3c": 1, "rearSound@0x3a": 0,
+  "parkingMode": 2, "parkingSensor": 4
+}
+}
