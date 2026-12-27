@@ -93,7 +93,7 @@
         <h2 data-i18n="rec.open">{{rec.open}}</h2>
         <div class="open">
           <input type="file" id="folder" webkitdirectory multiple><label class="btn main" for="folder" data-i18n="home.chooseFolder">{{home.chooseFolder}}</label>
-          <input type="file" id="files" accept="video/x-msvideo,video/avi,.avi" multiple><label class="btn" for="files" data-i18n="rec.chooseFiles">{{rec.chooseFiles}}</label>
+          <input type="file" id="files" accept="video/x-msvideo,video/avi,video/mp4,.avi,.mp4" multiple><label class="btn" for="files" data-i18n="rec.chooseFiles">{{rec.chooseFiles}}</label>
         </div>
         <p class="muted" data-i18n="rec.drop">{{rec.drop}}</p>
       </div>
@@ -181,7 +181,7 @@
       <footer>
         <div class="open">
           <input type="file" id="folder2" webkitdirectory multiple><label class="btn folder" for="folder2" data-i18n="rec.another">{{rec.another}}</label>
-          <input type="file" id="files2" accept="video/x-msvideo,video/avi,.avi" multiple><label class="btn" for="files2" data-i18n="rec.openFiles">{{rec.openFiles}}</label>
+          <input type="file" id="files2" accept="video/x-msvideo,video/avi,video/mp4,.avi,.mp4" multiple><label class="btn" for="files2" data-i18n="rec.openFiles">{{rec.openFiles}}</label>
         </div>
         <p class="muted keys" data-i18n="rec.keys">{{rec.keys}}</p>
       </footer>
@@ -273,6 +273,7 @@
 <script src="{{base}}js/lang/ru.js"></script>
 <script src="{{base}}js/cameras.js"></script>
 <script src="{{base}}js/avi.js"></script>
+<script src="{{base}}js/mp4.js"></script>
 <script src="{{base}}js/player.js"></script>
 <script src="{{base}}js/map.js"></script>
 <script src="{{base}}js/viewer.js"></script>

@@ -16,7 +16,7 @@ You can also open single video files, or only `__SYSTEM.CFG`. On iPhone and iPad
 
 ### Recordings
 
-- Front and rear video, side by side or picture in picture
+- Video from all the cameras, side by side or picture in picture; AVI and MP4
 - Live minimap (click to enlarge), speed and G-sensor graph
 - Search by date and type, frame stepping, playback speed
 - Times in your device's time zone, Japan time or UTC
@@ -79,8 +79,8 @@ The CSD-790FHG (firmware V0.4.4) and the TZ-D205W (firmware V0.3.5) are supporte
 
 If a setting does not match your camera's menu, please [open an issue](https://github.com/srglbdv/cellstar-dashcam-tools/issues).
 
-- **Settings and recordings:** GL-03AP, TR-790
-- **Settings only (89):** AG423-DRC, CA-D01D, CD-20, CD-30, CD-50, CLS-361FHT, CLS-361FHTR, CS-1000SM, CS-2000SM, CS-21FH, CS-23FH, CS-24FB, CS-31F, CS-32FH, CS-33FH, CS-360FH, CS-361FHT, CS-363FH, CS-364FH, CS-41FH, CS-51FR, CS-52FRW, CS-53FH, CS-54FH, CS-61FH, CS-691FH, CS-71FW, CS-72FH, CS-81WQH, CS-91FH, CS-92WQH, CS-93FH, CS-E100, CS-E200, CS-N210, CS-P220, CSD-570FH, CSD-600FHR, CSD-610FHR, CSD-630FH, CSD-670FH, CSD-690FHR, CSD-690FHRa, CSD-750FHG, DCW-670, DCW-670a, DCW-690, DCW215RM, DCW335RM, DCW365RM, DCW795RM, DM-10, DR-C1-VW, DR-C2-VW, DR2CH-LS, GAL-01SP, GL-05AP, GR-001, RD-40, RD-60, TR-21, TR-220, TR-23, TR-31, TR-33, TR-361, TR-36W, TR-41, TR-54, TR-61, TR-610, TR-670, TR-690, TR-72, TR-750, TZ-D101, TZ-D102, TZ-D201, TZ-D202, TZ-D203M, TZ-D203MW, TZ-D204, TZ-D206, TZ-D215W, TZ-D305W, TZ-DR225, TZ-DR301, TZ-DR600, YCD-18FHR
+- **Settings and recordings (81):** AG423-DRC, CA-D01D, CD-20, CD-30, CD-50, CLS-361FHT, CLS-361FHTR, CS-1000SM, CS-2000SM, CS-21FH, CS-23FH, CS-24FB, CS-31F, CS-32FH, CS-33FH, CS-360FH, CS-361FHT, CS-363FH, CS-364FH, CS-41FH, CS-51FR, CS-52FRW, CS-53FH, CS-54FH, CS-61FH, CS-691FH, CS-71FW, CS-72FH, CS-81WQH, CS-91FH, CS-92WQH, CS-93FH, CS-N210, CS-P220, CSD-600FHR, CSD-670FH, CSD-690FHR, CSD-750FHG, DCW-670, DCW-690, DCW215RM, DCW335RM, DCW365RM, DCW795RM, DM-10, DR-C1-VW, DR-C2-VW, DR2CH-LS, GL-03AP, GL-05AP, RD-40, RD-60, TR-21, TR-220, TR-23, TR-31, TR-33, TR-361, TR-36W, TR-41, TR-54, TR-61, TR-670, TR-690, TR-72, TR-750, TR-790, TZ-D101, TZ-D102, TZ-D201, TZ-D202, TZ-D203M, TZ-D203MW, TZ-D204, TZ-D206, TZ-D215W, TZ-D305W, TZ-DR225, TZ-DR301, TZ-DR600, YCD-18FHR
+- **Settings only (10):** CS-E100, CS-E200, CSD-570FH, CSD-610FHR, CSD-630FH, CSD-690FHRa, DCW-670a, GAL-01SP, GR-001, TR-610
 
 The CSD-690FHRa and DCW-670a are listed separately from the models without the “a”, because their settings files carry that name.
 
@@ -131,6 +131,15 @@ Other models start from the same layout, with different factory values and some 
 - **Smaller models such as the CS-21FH, CS-23FH, CSD-670FH and TZ-D204**, the CS-E100 and CS-E200, and the CSD-570FH, CSD-610FHR, CSD-630FH, TR-610 and GAL-01SP have orders of their own.
 
 Do not assume a position from a similar model. [`src/cameras/settings.json`](src/cameras/settings.json) has the position and the Japanese choices of every setting, and each model’s file beside it names the ones it uses.
+
+### Recordings
+
+Both formats hold H.264 video. Positions are doubles in `ddmm.mmmm` form, and values are little-endian.
+
+- **AVI:** after the index come `gps0`, one 32-byte record a second (latitude at 0, longitude at 8, speed in km/h at 20, then year − 2000, month, day, hour, minute and second in UTC), and `gsen`, ten 14-byte records a second (six signed bytes, 64 = 1 g: three axes without gravity, then the same axes with it; then the date and time in Japan time). The sound is IMA ADPCM.
+- **MP4:** the same records, one to a sample, in tracks of their own. In the GPS record the year counts from 1900 and the month from 0. A `gpmd` track instead holds both in 64-byte records.
+
+Some models save each camera as its own file, ending in `_1` and `_2`. A camera's `views` in `src/cameras/` says which is which when it is not front, then rear; it is empty when that is not known.
 
 ## Disclaimer
 

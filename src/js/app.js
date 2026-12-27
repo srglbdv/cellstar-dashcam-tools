@@ -43,7 +43,7 @@ languageHooks.push(status);
 addEventListener("hashchange", languageLinks);
 
 /* ---------- opening files ---------- */
-const isVideo = f => /\.avi$/i.test(f.name) && !f.name.startsWith(".");
+const isVideo = f => /\.(avi|mp4)$/i.test(f.name) && !f.name.startsWith(".");
 const depth = f => (f.webkitRelativePath || f.name).split("/").length;
 // The card keeps __SYSTEM.CFG in its top folder, so the least deeply nested one wins.
 const findSettings = files => files.filter(f => f.name.toUpperCase() === "__SYSTEM.CFG").sort((a, b) => depth(a) - depth(b))[0];
@@ -126,11 +126,11 @@ async function openCard(list) {
   if (document.body.dataset.view === "home") $("homeTitle").focus();
 }
 
-// A recording starts "RIFF....AVI ". Phones do not always hand a file over under its own name.
-async function isAVI(file) {
+// A recording starts "RIFF....AVI " or, on models that write MP4, "....ftyp". Phones do not always hand a file over under its own name.
+async function isRecording(file) {
   try {
     const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 12).arrayBuffer()));
-    return head.startsWith("RIFF") && head.endsWith("AVI ");
+    return head.startsWith("RIFF") && head.endsWith("AVI ") || head.slice(4, 8) === "ftyp";
   } catch { return false; }
 }
 
@@ -143,8 +143,8 @@ async function openFiles(list) {
   const config = findSettings(files) || files.find(f => /\.cfg$/i.test(f.name)) || files.find(f => f.size === 64);
   // .TMP is room the camera keeps for later. It can still hold old footage, possibly someone else's.
   const others = files.filter(f => f !== config && !f.name.startsWith(".") && !/\.tmp$/i.test(f.name));
-  const avi = await Promise.all(others.map(async f => isVideo(f) || await isAVI(f)));
-  const videos = others.filter((f, i) => avi[i]);
+  const playable = await Promise.all(others.map(async f => isVideo(f) || await isRecording(f)));
+  const videos = others.filter((f, i) => playable[i]);
   if (config) await CameraSettings.load(config);
   if (videos.length) await addFiles(videos);
   if (!config && !videos.length) {

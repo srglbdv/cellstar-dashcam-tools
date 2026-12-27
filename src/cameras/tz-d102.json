@@ -1,10 +1,10 @@
 {
 "header": "TZ-D102",
 "firmware": "0.1.0",
-"features": ["settings"],
+"features": ["viewer", "settings"],
 "summary": {
-  "en": "A Cellstar dash cam with a front camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English.",
-  "ru": "Видеорегистратор Cellstar с передней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском."
+  "en": "A Cellstar dash cam with a front camera, sold in Japan. Its menu is in Japanese only. Here you can read and change its settings in English, and play its recordings with speed, map and G-sensor data.",
+  "ru": "Видеорегистратор Cellstar с передней камерой, продаётся в Японии. Меню есть только на японском. Здесь можно прочитать и изменить настройки на русском и смотреть записи вместе со скоростью, картой и данными G-сенсора."
 },
 "settings": {
   "cameraModeMain@plain.nightVision": 3, "zoom@0x1f": 0, "recordingMode@0x24": 1, "gSensor": 4, "audio": 0, "overlay@0x22": 0, "gps@0x27": 0,

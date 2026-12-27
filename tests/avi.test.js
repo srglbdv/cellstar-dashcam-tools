@@ -17,9 +17,10 @@ function gps(lat, lon, kmh) {
   v.setFloat64(0, lat, true); v.setFloat64(8, lon, true); v.setUint16(20, kmh, true);
   return [...b];
 }
-function gsen(x, y, z) {
+// the force without gravity, then with it
+function gsen(...axes) {
   const b = new Uint8Array(14), v = new DataView(b.buffer);
-  [x, y, z].forEach((n, i) => v.setInt16(i * 2, n, true));
+  axes.forEach((n, i) => v.setInt8(i, n));
   v.setUint16(6, 2024, true); b.set([1, 2, 3, 4, 5], 8);
   return [...b];
 }
@@ -40,9 +41,9 @@ test("reads streams, size and frames", () => {
 });
 
 test("reads GPS and G-sensor blocks after the video", () => {
-  const { gps: route, gsen: force } = parseAVI(recording({ tail: [...chunk("idx1", []), ...chunk("gps0", gps(3530, 13945, 48)), ...chunk("gsen", gsen(16384, -8192, 0))] }));
+  const { gps: route, gsen: force } = parseAVI(recording({ tail: [...chunk("idx1", []), ...chunk("gps0", gps(3530, 13945, 48)), ...chunk("gsen", gsen(9, 9, 9, 64, -32, 16))] }));
   assert.deepEqual(route, [{ lat: 35.5, lon: 139.75, kmh: 48 }]);
-  assert.deepEqual(force, [{ x: 1, y: -.5, z: 0, time: "2024-01-02 03:04:05" }]);
+  assert.deepEqual(force, [{ x: -.5, y: 1, z: .25, time: "2024-01-02 03:04:05" }]);
 });
 
 test("skips missing GPS and G-sensor records", () => {

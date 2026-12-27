@@ -246,7 +246,7 @@ def main():
         script(f"lang/{code}.js", f"I18N.{code} = {compact(text[code])};")
     # one file for all cameras, holding only what the editor uses
     script("cameras.js", "CAMERAS.push(\n" + ",\n".join(
-        compact({key: c[key] for key in ("header", "preview", "groups")}) for c in cameras) + "\n);")
+        compact({key: c[key] for key in ("header", "preview", "groups", "views") if key in c}) for c in cameras) + "\n);")
 
     for code, folder in LANGUAGES.items():
         words = text[code]

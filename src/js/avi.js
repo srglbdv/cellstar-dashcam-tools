@@ -57,23 +57,25 @@ function parseAVI(u) {
 function parseGPS(b) {
   if (!b) return [];
   const out = [], v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  const deg = x => Math.sign(x) * (Math.floor(Math.abs(x)/100) + (Math.abs(x) % 100)/60);
-  for (let p = 0; p + 32 <= b.length; p += 32) {
-    const lat = v.getFloat64(p, true), lon = v.getFloat64(p+8, true);
-    const ok = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 9000 && Math.abs(lon) <= 18000 && (lat || lon);
-    out.push(ok ? { lat: deg(lat), lon: deg(lon), kmh: u16(b,p+20) } : null);
-  }
+  for (let p = 0; p + 32 <= b.length; p += 32) out.push(position(v, p, p + 20));
   return out;
 }
+function position(v, p, speed) {
+  const deg = x => Math.sign(x) * (Math.floor(Math.abs(x)/100) + (Math.abs(x) % 100)/60);
+  const lat = v.getFloat64(p, true), lon = v.getFloat64(p+8, true);
+  const ok = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 9000 && Math.abs(lon) <= 18000 && (lat || lon);
+  return ok ? { lat: deg(lat), lon: deg(lon), kmh: v.getUint16(speed, true) } : null;
+}
 
-// 14 bytes, ten a second: x, y, z (16384 = 1 g), then date and time in Japan time.
+// 14 bytes, ten a second, then date and time in Japan time from byte 6. The force is one signed
+// byte an axis (64 = 1 g): 0-2 without gravity, 3-5 the same axes with it. The second set is used.
 function parseGsen(b) {
   if (!b) return [];
   const out = [], v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const two = n => String(n).padStart(2,"0");
   for (let p = 0; p + 14 <= b.length; p += 14) {
     if (v.getUint16(p+6, true) === 0xFFFF) continue;
-    out.push({ x: v.getInt16(p,true)/16384, y: v.getInt16(p+2,true)/16384, z: v.getInt16(p+4,true)/16384,
+    out.push({ x: v.getInt8(p+4)/64, y: v.getInt8(p+3)/64, z: v.getInt8(p+5)/64,
       time: `${v.getUint16(p+6,true)}-${two(b[p+8])}-${two(b[p+9])} ${two(b[p+10])}:${two(b[p+11])}:${two(b[p+12])}` });
   }
   return out;

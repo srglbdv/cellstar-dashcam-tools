@@ -29,17 +29,29 @@ async function recordedDate(file) {
     const m = head.match(/IDIT[\s\S]{4}20(\d\d)-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)/);
     const a = head.indexOf("avih");
     const width = a < 0 ? 0 : [3,2,1,0].reduce((n, i) => n * 256 + head.charCodeAt(a + 40 + i), 0);
-    return { date: m ? m.slice(1).join("") : null, width };
-  } catch { return { date: null, width: 0 }; }
+    return { date: m ? m.slice(1).join("") : null, width, mp4: head.slice(4, 8) === "ftyp" };
+  } catch { return { date: null, width: 0, mp4: false }; }
 }
 
-async function describe(file) {
-  const m = file.name.match(/^([A-Z]{3})_(\d{6})-(\d{6})/i);
+// Some models save each camera as its own file: ..._1.MP4 and ..._2.MP4, or the same with AVI.
+function pairFiles(files) {
+  const pathOf = f => f.webkitRelativePath || f.name, half = /_([12])(\.(?:avi|mp4))$/i, pairs = new Map();
+  for (const file of files) {
+    const second = (half.exec(file.name) || [])[1] === "2", key = pathOf(file).replace(half, "$2");
+    const pair = pairs.get(key) || pairs.set(key, {}).get(key);
+    if (second) pair.second = file; else pair.first = file;
+  }
+  return [...pairs.values()];
+}
+
+// Names start with N (driving) or P (parking), then N (continuous), M (motion), T (time-lapse) or E (event).
+async function describe({ first, second }) {
+  const file = first || second, m = file.name.match(/^([A-Z]{2}[A-Z\d])_(\d{6})-(\d{6})/i);
   const path = file.webkitRelativePath || "";
   const named = m ? m[2] + m[3] : null;
-  const { date: inside, width } = await recordedDate(file), key = inside || named;
-  const group = /(^|\/)EVENT\//i.test(path) || /^.E/i.test(file.name) ? "Event" : width && width <= 720 ? "Parking" : "Continuous";
-  return { file, group, date: key, key: key || file.name, prefix: m ? m[1].toUpperCase() : "" };
+  const { date: written, width, mp4 } = await recordedDate(file), key = written || named;
+  const group = /(^|\/)([NP]_)?EVENT\//i.test(path) || /^[NP]E[A-Z\d]_/i.test(file.name) ? "Event" : m && /^P/i.test(m[1]) || width && width <= 720 ? "Parking" : "Continuous";
+  return { file, second: first && second, onlySecond: !first, mp4, group, date: key, key: key || file.name, prefix: m ? m[1].toUpperCase() : "" };
 }
 
 let listId = 0;
@@ -121,7 +133,7 @@ async function addFiles(list) {
   if (!found.length) { notice($("viewError"), () => tr("rec.noVideo")); return; }
   notice($("viewError"), null);
   const id = ++listId;
-  const described = await Promise.all(found.map(describe));
+  const described = await Promise.all(pairFiles(found).map(describe));
   if (id !== listId) return;
   unload();
   clips = described.sort((a,b) => b.key.localeCompare(a.key));
@@ -220,6 +232,45 @@ function allowSound() {
   audio.src = silence; audio.play().catch(() => {});
 }
 
+// A recording in two files: the pictures of both, and the sound, GPS and G-sensor data of whichever has them.
+const together = all => ({ videos: all.flatMap(one => one.videos), sound: (all.find(one => one.sound) || all[0]).sound,
+  gps: (all.find(one => one.gps.some(Boolean)) || all[0]).gps, gsen: (all.find(one => one.gsen.length) || all[0]).gsen });
+const filesOf = clip => [clip.file, clip.second].filter(Boolean);
+
+async function openAVI(clip, id) {
+  const files = filesOf(clip), all = [];
+  for (const [i, file] of files.entries()) {
+    const buffer = await readFile(file, done => { if (id === loadId) placeholder("player.reading", true, (i + done) / files.length); });
+    if (id !== loadId) return null;
+    if (i === files.length - 1) placeholder("player.preparing", true);
+    await painted();
+    if (id !== loadId) return null;
+    all.push(readAVI(buffer));
+  }
+  return together(all);
+}
+function readAVI(buffer) {
+  const u = new Uint8Array(buffer), avi = parseAVI(u), wav = toWAV(u, avi.streams.find(s => s.type === "auds"));
+  const videos = avi.streams.filter(s => s.type === "vids" && s.chunks.length).map(s => { const mp4 = toMP4(u, s); return mp4 && { ...mp4, width: s.width, height: s.height }; });
+  return { videos, sound: wav && { parts: wav.parts, type: "audio/wav" }, gps: avi.gps, gsen: avi.gsen };
+}
+async function openMP4(clip) {
+  return together(await Promise.all(filesOf(clip).map(async file => {
+    const { video, sound, gps, gsen } = await readMP4(async (from, to) => {
+      try { return new Uint8Array(await file.slice(from, to).arrayBuffer()); } catch { throw new Error("err.cardRead"); }
+    }, file.size);
+    return { videos: [{ ...video, parts: [file] }], sound: sound && { parts: [file], type: "video/mp4" }, gps, gsen };
+  })));
+}
+// Front, then rear, unless the camera's profile says otherwise. Its "views" is empty when the order is not known: then they are numbered.
+function sideNames(count, onlySecond) {
+  const camera = CAMERAS.find(c => c.header === CameraSettings.model()), order = count > 2 ? [] : camera && camera.views || ["front", "rear"];
+  return Array.from({ length: count }, (_, i) => {
+    const n = i + (onlySecond ? 1 : 0);
+    return { key: order[n] ? "cam." + order[n] : "cam.other", n: n + 1 };
+  });
+}
+
 async function load(i, autoplay) {
   if (i < 0 || i >= clips.length) return;
   // Keep the video space the same size while the next clip loads.
@@ -240,34 +291,26 @@ async function load(i, autoplay) {
   notice($("viewError"), null);
   placeholder("player.reading", true, 0);
   try {
-    const buffer = await readFile(clip.file, done => { if (id === loadId) placeholder("player.reading", true, done); });
+    const opened = clip.mp4 ? await openMP4(clip) : await openAVI(clip, id);
     if (id !== loadId) return;
-    placeholder("player.preparing", true);
-    await painted();
-    if (id !== loadId) return;
-    const u = new Uint8Array(buffer);
-    const avi = parseAVI(u);
-    const videos = avi.streams.filter(s => s.type === "vids" && s.chunks.length);
-    const sides = videos.length > 1 ? ["cam.front", "cam.rear"] : ["cam.front"];
-    videos.forEach((s, n) => {
-      const mp4 = toMP4(u, s);
-      if (!mp4) return;
+    const { videos, sound } = opened, names = sideNames(videos.length, clip.onlySecond);
+    videos.forEach((source, n) => {
+      if (!source) return;
       const video = document.createElement("video");
       video.muted = true; video.playsInline = true; video.preload = "auto";
-      video.src = blobURL(mp4.parts, "video/mp4");
+      video.src = blobURL(source.parts, "video/mp4");
       video.onerror = () => { if (id === loadId) notice($("viewError"), () => tr("err.play")); };
       const box = document.createElement("div"); box.className = "cam";
-      const tag = document.createElement("b"); const tagName = () => sides[n] ? tr(sides[n]) : tr("cam.other", { n: n+1 });
+      const tag = document.createElement("b"); const tagName = () => tr(names[n].key, { n: names[n].n });
       notice(tag, tagName);
       box.append(video, tag); $("stage").append(box);
-      views.push({ video, box, duration: mp4.duration, fps: mp4.fps, size: `${s.width}×${s.height}`, tag });
+      views.push({ video, box, duration: source.duration, fps: source.fps, size: `${source.width}×${source.height}`, tag });
     });
     if (!views.length) throw new Error("err.noPicture");
-    const wav = toWAV(u, avi.streams.find(s => s.type === "auds"));
-    if (wav) audio.src = blobURL(wav.parts, "audio/wav");
+    if (sound) audio.src = blobURL(sound.parts, sound.type);
     await Promise.all(views.map(v => firstPicture(v.video)));
     if (id !== loadId) return;
-    data = { gps: avi.gps, gsen: avi.gsen, sound: !!wav };
+    data = { gps: opened.gps, gsen: opened.gsen, sound: !!sound };
     master = views.reduce((a,b) => b.duration > a.duration ? b : a);
     master.video.ontimeupdate = () => { sync(); update(); };
     master.video.onplay = () => { setPlaying(true); tickLoop(); sync(true); };
@@ -277,7 +320,7 @@ async function load(i, autoplay) {
     reveal(); $("play").disabled = false; $("seek").disabled = false; $("seek").max = master.duration;
     showNote(clip);
     arrange(); applyRate();
-    $("swap").disabled = views.length < 2; $("mute").disabled = !wav;
+    $("swap").disabled = views.length < 2; $("mute").disabled = !sound;
     $("charts").hidden = !(data.gsen.length || data.gps.some(Boolean));
     drawCharts(); update();
     // not if the user has gone to another view while it was loading
@@ -376,7 +419,11 @@ function drawCharts() {
   if ($("charts").hidden) return;
   {
     const { c, w, h, ink } = canvas($("gsensor"));
-    const series = [["#d1495b", g => g.x], ["#2e86ab", g => g.y - 1], ["#e09f3e", g => g.z]];
+    // Around each axis's average, so that gravity does not show whichever way the camera is mounted.
+    const series = [["#d1495b", "x"], ["#2e86ab", "y"], ["#e09f3e", "z"]].map(([color, axis]) => {
+      const average = data.gsen.reduce((sum, g) => sum + g[axis], 0) / (data.gsen.length || 1);
+      return [color, g => g[axis] - average];
+    });
     let max = 0.25;
     for (const g of data.gsen) for (const [, f] of series) max = Math.max(max, Math.abs(f(g)));
     const x = s => s / master.duration * w, y = v => h/2 - v/max * (h/2 - 10);
