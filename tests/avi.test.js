@@ -15,6 +15,7 @@ const KEY = [...nal(0x67, 0x64, 0, 0x1f, 1), ...nal(0x68, 0xee, 2), ...nal(0x65,
 function gps(lat, lon, kmh) {
   const b = new Uint8Array(32), v = new DataView(b.buffer);
   v.setFloat64(0, lat, true); v.setFloat64(8, lon, true); v.setUint16(20, kmh, true);
+  b.set([24, 1, 2, 3, 4, 5], 22);
   return [...b];
 }
 // the force without gravity, then with it
@@ -42,7 +43,7 @@ test("reads streams, size and frames", () => {
 
 test("reads GPS and G-sensor blocks after the video", () => {
   const { gps: route, gsen: force } = parseAVI(recording({ tail: [...chunk("idx1", []), ...chunk("gps0", gps(3530, 13945, 48)), ...chunk("gsen", gsen(9, 9, 9, 64, -32, 16))] }));
-  assert.deepEqual(route, [{ lat: 35.5, lon: 139.75, kmh: 48 }]);
+  assert.deepEqual(route, [{ lat: 35.5, lon: 139.75, kmh: 48, time: Date.UTC(2024, 0, 2, 3, 4, 5) / 1000 }]);
   assert.deepEqual(force, [{ x: -.5, y: 1, z: .25, time: "2024-01-02 03:04:05" }]);
 });
 

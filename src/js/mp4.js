@@ -74,9 +74,12 @@ async function readMP4(read, size) {
     if (both) {
       gsen = parseGsen(join(records.map(r => r.subarray(48)), 14));
       // ten records a second repeat one position
-      gps = records.filter((r, i) => i % 10 === 0).map(r => position(new DataView(r.buffer), 8, 32));
+      gps = records.filter((r, i) => i % 10 === 0).map(r => position(new DataView(r.buffer), 8, 32, [2000 + r[34], ...r.subarray(35, 40)]));
     } else if (records.filter(isForce).length * 2 > records.length) gsen = parseGsen(join(records, 14));
-    else if (records.some(isPlace)) gps = parseGPS(join(records, 32));
+    else if (records.some(isPlace)) {
+      const all = join(records, 32);
+      gps = parseGPS(all, p => [1900 + all[p+22], all[p+23] + 1, ...all.subarray(p+24, p+28)]);
+    }
   }
   if (!video) throw new Error("err.noPicture");
   return { video, sound, gps, gsen };

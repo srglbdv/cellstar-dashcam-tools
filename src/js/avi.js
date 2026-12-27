@@ -54,17 +54,19 @@ function parseAVI(u) {
 
 // 32 bytes a second: latitude and longitude as ddmm.mmmm doubles, speed in km/h at 20,
 // then year-2000, month, day, hour, minute, second in UTC at 22. All 0xFF means no record.
-function parseGPS(b) {
+// "time" is in seconds, or null when the record has no proper date.
+function parseGPS(b, dateOf = p => [2000 + b[p+22], b[p+23], ...b.subarray(p+24, p+28)]) {
   if (!b) return [];
   const out = [], v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  for (let p = 0; p + 32 <= b.length; p += 32) out.push(position(v, p, p + 20));
+  for (let p = 0; p + 32 <= b.length; p += 32) out.push(position(v, p, p + 20, dateOf(p)));
   return out;
 }
-function position(v, p, speed) {
+function position(v, p, speed, [year, month, day, hour, minute, second]) {
   const deg = x => Math.sign(x) * (Math.floor(Math.abs(x)/100) + (Math.abs(x) % 100)/60);
   const lat = v.getFloat64(p, true), lon = v.getFloat64(p+8, true);
   const ok = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 9000 && Math.abs(lon) <= 18000 && (lat || lon);
-  return ok ? { lat: deg(lat), lon: deg(lon), kmh: v.getUint16(speed, true) } : null;
+  const dated = year < 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && hour < 24 && minute < 60 && second < 61;
+  return ok ? { lat: deg(lat), lon: deg(lon), kmh: v.getUint16(speed, true), time: dated ? Date.UTC(year, month - 1, day, hour, minute, second) / 1000 : null } : null;
 }
 
 // 14 bytes, ten a second, then date and time in Japan time from byte 6. The force is one signed

@@ -211,7 +211,7 @@ function showNote(clip) { notice($("note"), () => notesFor(clip)); }
 function notesFor(clip) {
   const notes = [];
   if (views.length > 1 && Math.abs(views[0].duration - views[1].duration) > 2) notes.push(tr("note.lengths"));
-  if (!data.gps.some(Boolean)) notes.push(tr("note.noGps"));
+  if (!data.route.length) notes.push(tr("note.noGps"));
   return notes.length ? notes.join(". ") + "." : "";
 }
 function setPlaying(on) { $("play").classList.toggle("playing", on); $("play").setAttribute("aria-label", tr(on ? "player.pause" : "player.play")); }
@@ -310,7 +310,7 @@ async function load(i, autoplay) {
     if (sound) audio.src = blobURL(sound.parts, sound.type);
     await Promise.all(views.map(v => firstPicture(v.video)));
     if (id !== loadId) return;
-    data = { gps: opened.gps, gsen: opened.gsen, sound: !!sound };
+    data = { route: buildRoute(opened.gps), gsen: opened.gsen, sound: !!sound };
     master = views.reduce((a,b) => b.duration > a.duration ? b : a);
     master.video.ontimeupdate = () => { sync(); update(); };
     master.video.onplay = () => { setPlaying(true); tickLoop(); sync(true); };
@@ -321,7 +321,7 @@ async function load(i, autoplay) {
     showNote(clip);
     arrange(); applyRate();
     $("swap").disabled = views.length < 2; $("mute").disabled = !sound;
-    $("charts").hidden = !(data.gsen.length || data.gps.some(Boolean));
+    $("charts").hidden = !(data.gsen.length || data.route.length);
     drawCharts(); update();
     // not if the user has gone to another view while it was loading
     if (autoplay && document.body.dataset.view === "recordings") toggle();
@@ -395,9 +395,9 @@ function update() {
   $("seek").setAttribute("aria-valuetext", mmss(t));
   $("time").textContent = mmss(t); $("total").textContent = mmss(master.duration);
   const g = data.gsen[Math.min(Math.floor(t*10), data.gsen.length-1)];
-  const fix = data.gps[Math.min(Math.floor(t), data.gps.length-1)];
+  const place = data.route.length ? positionAt(data.route, t) : null;
   $("clock").textContent = g ? longTime(g.time) : "–";
-  $("speed").textContent = fix ? `${fix.kmh} ${tr("unit.kmh")}` : "–";
+  $("speed").textContent = place && place.fix ? `${place.kmh} ${tr("unit.kmh")}` : "–";
   $("accel").textContent = g ? `${Math.hypot(g.x, g.y, g.z).toFixed(2)} g` : "–";
   drawCharts();
 }

@@ -23,7 +23,7 @@ function force(...axes) {
 function both(gps, gsen) {
   const b = new Uint8Array(64), v = new DataView(b.buffer);
   v.setFloat64(8, gps[0], true); v.setFloat64(16, gps[1], true); v.setUint16(32, gps[2], true);
-  b.set(gsen, 48);
+  b.set([24, 1, 2, 3, 4, 5], 34); b.set(gsen, 48);
   return [...b];
 }
 // Each track is { kind, entry, samples, perChunk }; the samples are written before the table of contents.
@@ -47,7 +47,7 @@ function file(tracks, { large = false } = {}) {
 const open = u => readMP4(async (from, to) => u.slice(from, to), u.length);
 const VIDEO = { kind: "vide", entry: "avc1", samples: Array(30).fill([1, 2, 3]) }, SOUND = { kind: "soun", entry: "mp4a", samples: [[1]] };
 const GPS = { kind: "meta", entry: "ssmd", samples: [place(3530, 13945, 48), zeros(32)] }, FORCE = { kind: "meta", entry: "ssmd", samples: Array(3).fill(force(9, 9, 9, 64, -32, 16)) };
-const WHERE = { lat: 35.5, lon: 139.75, kmh: 48 }, FELT = { x: -.5, y: 1, z: .25, time: "2024-01-02 03:04:05" };
+const WHERE = { lat: 35.5, lon: 139.75, kmh: 48, time: Date.UTC(2024, 0, 2, 3, 4, 5) / 1000 }, FELT = { x: -.5, y: 1, z: .25, time: "2024-01-02 03:04:05" };
 
 test("reads the picture, GPS and G-sensor tracks, in any order", async () => {
   for (const tracks of [[VIDEO, SOUND, GPS, FORCE], [FORCE, GPS, SOUND, VIDEO]]) for (const large of [false, true]) {
