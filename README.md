@@ -63,6 +63,7 @@ node --test tests/*.test.js          # settings file and recordings
 | Page layouts | `src/templates/` |
 | Visible text | `src/lang/en.json`, `src/lang/ru.json` |
 | Scripts and styles | `src/js/`, `src/css/` |
+| Site icon: `icon.svg` is the original, the others are made from it | `src/icons/` |
 | Every known setting: position, Japanese name, choices | `src/cameras/settings.json` |
 | Camera models: which settings they have and the factory values | `src/cameras/`, one file per model |
 

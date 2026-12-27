@@ -28,6 +28,7 @@ function languageLinks() {
 }
 function useLanguage(code) {
   setLanguage(code);
+  for (const icon of document.querySelectorAll('link[rel$="icon"]')) icon.href = icon.href; // keep the full address when the folder changes
   history.replaceState(null, "", addressOf(code) + location.hash);
   languageLinks();
 }

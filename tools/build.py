@@ -213,7 +213,7 @@ def compact(data):
 
 def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = re.sub(r'((?:src|href)="(?:\.\./)*)((?:css|js)/[\w./-]+\.(?:css|js))"', stamp, content)
+    content = re.sub(r'((?:src|href)="(?:\.\./)*)((?:css|js|icons)/[\w./-]+\.(?:css|js|ico|svg|png))"', stamp, content)
     path.write_text(content, encoding="utf-8")
 
 
@@ -239,7 +239,7 @@ def main():
     model_template = (SRC / "templates/camera.template").read_text(encoding="utf-8")
 
     shutil.rmtree(DIST, ignore_errors=True)
-    for folder in ("css", "js"):
+    for folder in ("css", "js", "icons"):
         shutil.copytree(SRC / folder, DIST / folder)
     for code in LANGUAGES:
         script(f"lang/{code}.js", f"I18N.{code} = {compact(text[code])};")

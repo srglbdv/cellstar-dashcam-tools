@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; img-src 'self'">
 <meta name="description" content="{{model.description}}">
 <meta name="theme-color" content="#00664F">
 <title>{{model.title}}</title>
@@ -16,6 +16,9 @@
 <meta property="og:title" content="{{model.title}}">
 <meta property="og:description" content="{{model.description}}">
 <meta property="og:url" content="{{url}}">
+<link rel="icon" href="{{base}}icons/favicon.ico" sizes="32x32">
+<link rel="icon" href="{{base}}icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{base}}icons/apple-touch-icon.png">
 <link rel="stylesheet" href="{{base}}css/base.css">
 <link rel="stylesheet" href="{{base}}css/page.css">
 </head>
