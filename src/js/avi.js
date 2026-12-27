@@ -76,11 +76,15 @@ function parseGsen(b) {
   const out = [], v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const two = n => String(n).padStart(2,"0");
   for (let p = 0; p + 14 <= b.length; p += 14) {
-    if (v.getUint16(p+6, true) === 0xFFFF) continue;
+    const year = v.getUint16(p+6, true);
+    if (year === 0xFFFF || (!year && !out.length)) continue;
     out.push({ x: v.getInt8(p+4)/64, y: v.getInt8(p+3)/64, z: v.getInt8(p+5)/64,
       time: `${v.getUint16(p+6,true)}-${two(b[p+8])}-${two(b[p+9])} ${two(b[p+10])}:${two(b[p+11])}:${two(b[p+12])}` });
   }
-  return out;
+  // After a change of mode the camera first writes what had piled up before the picture began: blank
+  // records, skipped above, and more than a second's worth under the first time. Only ten of those belong.
+  const same = out.findIndex(r => r.time !== out[0].time);
+  return same > 10 ? out.slice(same - 10) : out;
 }
 
 /* ---------- repackaging H.264 as MP4, without re-encoding ---------- */

@@ -87,3 +87,13 @@ test("unpacks sound to WAV", () => {
   assert.ok(parts[1].every(v => v === 100));
   assert.equal(toWAV(u, undefined), null);
 });
+
+test("G-sensor records from before the picture began are left out", () => {
+  const record = (second, x) => { const b = new Uint8Array(14); if (second !== null) b.set([0, x, 0, 0, x, 0, 0xEA, 7, 12, 27, 22, 46, second]); return [...b]; };
+  const read = (...runs) => parseGsen(new Uint8Array(runs.flatMap(([second, n]) => Array.from({ length: n }, (_, i) => record(second, i)).flat())));
+  const late = read([null, 12], [4, 23], [5, 10]);
+  assert.equal(late.length, 20);
+  assert.deepEqual([late[0].x * 64, late[0].time], [13, "2026-12-27 22:46:04"]);
+  assert.equal(read([4, 7], [5, 11], [6, 10]).length, 28); // an ordinary start, and a later second with 11
+  assert.equal(read([4, 30]).length, 30); // a clock that stands still says nothing
+});
