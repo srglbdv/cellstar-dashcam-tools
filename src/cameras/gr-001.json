@@ -7,7 +7,7 @@
 },
 "settings": {
   "cameraModeMain@unit.nightCorrection": null, "rearCameraMode@0x35.nightCorrection": null, "rearMirror@0x3e": null, "rearFlip@0x3d": null, "recordingMode": null, "gSensor": null, "audio": null, "overlay": null, "gps": null,
-  "screenPlain": null, "iconsPlain": null, "cameraView": null, "brightness": null, "dimmerPlain@0x28": null, "voice": null, "volume": null, "videoOutPlain": null,
+  "screenPlain@unproven": null, "iconsPlain": null, "cameraView": null, "brightness": null, "dimmerPlain@0x28": null, "voice": null, "volume": null, "videoOutPlain": null,
   "speedCameras": null, "wrongWay": null, "zone30": null, "accidentAreas": null, "accidentRoads": null, "elementary": null, "juniorHigh": null,
   "departure": null, "following": null, "lane": null, "warningSound": null,
   "rearApproach@0x3b": null, "rearDistance@0x3c": null, "rearSound@0x3a": null,

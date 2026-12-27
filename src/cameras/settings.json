@@ -116,6 +116,7 @@
   {"key": "screen", "ja": "画面と音", "settings": {
     "screen": {"offset": "0x29", "ja": "画面表示", "options": "screen", "menu": "screen"},
     "screenPlain": {"offset": "0x29", "ja": "画面表示", "options": "screen", "menu": "screen"},
+    "screenPlain@unproven": {"offset": "0x29", "ja": "画面表示", "options": "screenUnproven", "menu": "screen"},
     "screenPlain@noLed": {"offset": "0x29", "ja": "画面表示", "options": "screenNoLed", "menu": "screen"},
     "screenPlain@clock": {"offset": "0x29", "ja": "画面表示", "options": "screenClock", "menu": "screenClock"},
     "screenPlain@offSecond": {"offset": "0x29", "ja": "画面表示", "options": "screenOffSecond", "menu": "screenOffSecond"},
@@ -124,6 +125,7 @@
     "screenPlain@three": {"offset": "0x18", "ja": "画面表示", "options": "screenThree", "menu": "screenThree"},
     "screenPlain@radar": {"offset": "0x29", "ja": "画面表示", "options": "screenRadar", "menu": "screenRadar"},
     "screenPlain@0x20.clockLast": {"offset": "0x20", "ja": "画面表示", "options": "screenClockLast", "menu": "screenClockLast"},
+    "screenPlain@0x20.clockLastUnproven": {"offset": "0x20", "ja": "画面表示", "options": "screenClockLastUnproven", "menu": "screenClockLast"},
     "screenPlain@0x18.onoff": {"offset": "0x18", "ja": "画面表示", "options": "onoff"},
     "icons": {"offset": "0x2a", "ja": "アイコン表示", "options": "onoff"},
     "iconsPlain": {"offset": "0x2a", "ja": "アイコン表示", "options": "onoff"},

@@ -34,7 +34,8 @@ def read_json(path):
 
 
 # Screen lists that differ from the five-choice one: what each choice shows, in that list's numbering.
-SCREEN_STATES = {"screenClock": [0, 3, 1, 4], "screenClockLast": [0, 3, 4, 1], "screenOffSecond": [0, 3, 1, 2, 4],
+SCREEN_STATES = {"screenClock": [0, 3, 1, 4], "screenClockLast": [0, 3, 4, 1], "screenClockLastUnproven": [0, 3, 4, 1],
+                 "screenOffSecond": [0, 3, 1, 2, 4],
                  "screenThree": [0, 3, 1], "onoff": [0, 3]}
 
 

@@ -7,7 +7,7 @@
 },
 "settings": {
   "cameraModeMain@plain.nightVision": null, "zoom@0x1f": null, "recordingMode@0x24": null, "gSensor": null, "audio": null, "overlay@0x22": null, "gps@0x27": null,
-  "screenPlain@0x20.clockLast": null, "iconsPlain@0x21": null, "brightness@0x1c": null, "dimmerPlain@0x1d": null, "voice@0x1e": null, "volume": null, "videoOutPlain@0x23": null,
+  "screenPlain@0x20.clockLastUnproven": null, "iconsPlain@0x21": null, "brightness@0x1c": null, "dimmerPlain@0x1d": null, "voice@0x1e": null, "volume": null, "videoOutPlain@0x23": null,
   "parkingMode@0x25.three": null, "parkingSensor@0x26": null
 }
 }
