@@ -78,9 +78,7 @@
       <div class="about">
         <h2 data-i18n="about.title">{{about.title}}</h2>
         <p data-i18n="about.text">{{about.text}}</p>
-        <ul class="models">
 {{about.models}}
-        </ul>
       </div>
     </section>
 

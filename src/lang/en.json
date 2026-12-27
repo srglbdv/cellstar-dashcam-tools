@@ -42,6 +42,9 @@
 
 "about.title": "Supported cameras",
 "about.text": "Each model has its own page with its settings and what works. The settings editor only opens files from the models listed here.",
+"about.camera": "Camera",
+"about.yes": "Yes",
+"about.no": "No",
 "feature.viewer": "Recording viewer",
 "feature.settings": "Settings editor",
 "model.title": "Cellstar {model} settings in English and recording viewer (unofficial)",

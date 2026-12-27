@@ -207,6 +207,22 @@ def write(path, content):
     path.write_text(content, encoding="utf-8")
 
 
+def models_table(cameras, words):
+    """The home page's list of cameras: a row for each, a column for each thing the app can do with it."""
+    def label(key, css=""):
+        return f'<span{css} data-i18n="{key}">{esc(words[key])}</span>'
+    features, hidden = ("viewer", "settings"), ' class="visually-hidden"'
+    head = "".join(f'<th scope="col">{label("feature." + f)}</th>' for f in features)
+    rows = []
+    for c in cameras:
+        cells = "".join(
+            f'<td><span class="tick" aria-hidden="true"></span>{label("about.yes", hidden)}</td>' if f in c["features"] else
+            f'<td><span class="none" aria-hidden="true"></span>{label("about.no", hidden)}</td>' for f in features)
+        rows.append(f'            <tr><th scope="row"><a href="{c["header"].lower()}/" translate="no">Cellstar <span>{c["header"]}</span></a></th>{cells}</tr>')
+    return "\n".join([f'        <table class="models">', f'          <thead><tr><th scope="col">{label("about.camera")}</th>{head}</tr></thead>',
+                      "          <tbody>", *rows, "          </tbody>", "        </table>"])
+
+
 def main():
     text, cameras = load()
     template = (SRC / "templates/app.template").read_text(encoding="utf-8")
@@ -225,13 +241,9 @@ def main():
         words = text[code]
         base = "../" if folder else ""
         # relative to the language's own folder, so they stay right when the app switches language in place
-        models = "\n".join(
-            f'          <li><a href="{c["header"].lower()}/" translate="no">Cellstar {c["header"]}</a> '
-            + " · ".join(f'<span data-i18n="feature.{f}">{esc(words["feature." + f])}</span>' for f in c["features"])
-            + "</li>" for c in cameras)
         special = {
             "lang": code, "base": base, "root": base or "./", "site": SITE, "url": SITE + folder,
-            "href.en": base or "./", "href.ru": "./" if folder else "ru/", "about.models": models,
+            "href.en": base or "./", "href.ru": "./" if folder else "ru/", "about.models": models_table(cameras, words),
         }
         write(DIST / folder / "index.html", fill(template, special, words))
         for camera in cameras:
