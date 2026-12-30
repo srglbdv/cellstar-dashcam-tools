@@ -150,8 +150,8 @@
     canvas { height:220px; }
   }
   /* minimap over the bottom-left of the video */
-  #mini { position:absolute; left:10px; bottom:10px; width:clamp(76px,16%,144px); aspect-ratio:1; z-index:3; }
-  #stage.side ~ #mini { width:clamp(60px,11%,112px); }
+  #mini { position:absolute; left:10px; bottom:10px; width:clamp(100px,20%,180px); aspect-ratio:1; z-index:3; }
+  #stage.side ~ #mini { width:clamp(72px,13.5%,140px); }
   #mini.rect { aspect-ratio:4/3; }
   #frame.wait #mini { display:none; }
   #track { position:absolute; inset:0; width:100%; height:100%; border:2px solid #fff; border-radius:50%; background:#10201a; color:#fff; box-shadow:0 2px 10px #0009; }
@@ -160,8 +160,8 @@
   #credit a { color:#fff; }
   @container (max-width:520px) {
     .cam b, #stage.pip .cam.small b { left:3px; top:3px; font-size:.5625rem; line-height:1.4; padding:0 4px; }
-    #mini { left:6px; bottom:6px; width:84px; }
-    #stage.side ~ #mini { width:60px; }
+    #mini { left:6px; bottom:6px; width:100px; }
+    #stage.side ~ #mini { width:70px; }
     #credit { font-size:.5rem; }
   }
   #side { overflow:auto; padding:0 6px 6px; margin:0 -6px -6px; }
@@ -230,4 +230,5 @@
   #player.full .cam:not(.small), #player.full #stage.side .cam { aspect-ratio:auto; min-height:0; }
   #player.full .scrub { padding:4px 12px; }
   #player.full .controls { padding:0 12px 8px; }
+  @media (max-height:500px) { #player.full :is(#stage, #stage.side) ~ #mini { width:112px; } }
   @media (max-height:500px) { #player.full .options label, #player.full #layout { display:none; } }
