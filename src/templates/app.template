@@ -152,7 +152,7 @@
           <button class="btn" id="next" aria-label="{{player.next}}" data-i18n-label="player.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l11 7-11 7zM16 5h2v14h-2z"/></svg></button>
         </div>
         <div class="options">
-          <label><span data-i18n="player.speed">{{player.speed}}</span> <select id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label>
+          <label><span data-i18n="player.speed">{{player.speed}}</span> <select id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select></label>
           <select id="layout" aria-label="{{player.layout}}" data-i18n-label="player.layout"><option value="pip" data-i18n="player.pip">{{player.pip}}</option><option value="side" data-i18n="player.side">{{player.side}}</option></select>
           <button class="btn" id="swap" data-i18n="player.swap">{{player.swap}}</button>
           <button class="btn" id="mute" aria-label="{{player.mute}}" aria-pressed="false" title="{{player.mute}}"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 5.6a9 9 0 0 1 0 12.8l-1.4-1.4a7 7 0 0 0 0-10z"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM15 10.4 16.4 9l2.1 2.1L20.6 9 22 10.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg></button>
