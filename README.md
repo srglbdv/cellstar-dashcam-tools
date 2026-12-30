@@ -19,6 +19,8 @@ You can also open single video files, or only `__SYSTEM.CFG`. On iPhone and iPad
 - Video from all the cameras, side by side or picture in picture; AVI and MP4
 - Live minimap (click to enlarge), speed and G-sensor graph
 - Search by date and type, frame stepping, playback speed
+- Save the picture on screen, and watch in full screen
+- **Add** puts more files in the list without leaving the recordings
 - Times in your device's time zone, Japan time or UTC
 
 ### Camera settings

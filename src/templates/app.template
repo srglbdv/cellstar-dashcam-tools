@@ -100,25 +100,23 @@
 
   <div id="app" hidden>
     <div id="side">
-      <div class="bar"><h2 data-i18n="rec.title">{{rec.title}}</h2></div>
-      <button class="btn" id="listToggle" aria-expanded="false" aria-controls="list"><span class="now"><small data-i18n="rec.now">{{rec.now}}</small><span id="currentName">{{rec.choose}}</span></span><span class="heading" data-i18n="rec.title">{{rec.title}}</span><span class="act"><span class="more" data-i18n="rec.change">{{rec.change}}</span><span class="less" data-i18n="rec.hide">{{rec.hide}}</span></span></button>
+      <div class="bar"><h2 data-i18n="rec.title">{{rec.title}}</h2>
+        <div class="add"><input type="file" id="files2" accept="video/x-msvideo,video/avi,video/mp4,.avi,.mp4" multiple aria-label="{{rec.addLabel}}" data-i18n-label="rec.addLabel"><label class="btn" for="files2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg><span data-i18n="rec.add">{{rec.add}}</span></label></div>
+      </div>
+      <button type="button" id="listToggle" aria-expanded="false" aria-controls="filters list"><span id="currentKind" aria-hidden="true"></span><span class="what"><b id="currentName">{{rec.choose}}</b><small data-i18n="rec.now">{{rec.now}}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.500 5.500 9l1.400-1.400 5.100 5.100 5.100-5.100L18.500 9z"/></svg></button>
       <div id="filters">
-        <div class="date">
-          <button type="button" class="pick" id="day" aria-haspopup="dialog">
+        <button type="button" class="pick" id="day" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z"/></svg>
           <span id="dayText">{{rec.allDates}}</span>
-          </button>
-          <button type="button" class="btn" id="dayClear" aria-label="{{rec.allDates}}" data-i18n-label="rec.allDates" title="{{rec.allDates}}" hidden>×</button>
-        </div>
-        <fieldset id="type" class="chips">
-          <legend class="visually-hidden" data-i18n="rec.typeLabel">{{rec.typeLabel}}</legend>
-          <label><input type="radio" name="type" value="all" checked><span data-i18n="rec.allTypes">{{rec.allTypes}}</span></label>
-          <label><input type="radio" name="type" value="Event"><span data-i18n="group.Event">{{group.Event}}</span></label>
-          <label><input type="radio" name="type" value="Continuous"><span data-i18n="group.Continuous">{{group.Continuous}}</span></label>
-          <label><input type="radio" name="type" value="Parking"><span data-i18n="group.Parking">{{group.Parking}}</span></label>
-        </fieldset>
-        <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">{{rec.noMatch}}</p>
+        </button>
+        <select id="type" autocomplete="off" aria-label="{{rec.typeLabel}}" data-i18n-label="rec.typeLabel">
+          <option value="all" selected data-i18n="rec.allTypes">{{rec.allTypes}}</option>
+          <option value="Event" data-i18n="group.Event">{{group.Event}}</option>
+          <option value="Continuous" data-i18n="group.Continuous">{{group.Continuous}}</option>
+          <option value="Parking" data-i18n="group.Parking">{{group.Parking}}</option>
+        </select>
       </div>
+      <p class="muted" id="none" role="status" hidden data-i18n="rec.noMatch">{{rec.noMatch}}</p>
       <nav id="list" aria-label="{{rec.title}}" data-i18n-label="rec.title"></nav>
     </div>
 
@@ -158,6 +156,8 @@
           <select id="layout" aria-label="{{player.layout}}" data-i18n-label="player.layout"><option value="pip" data-i18n="player.pip">{{player.pip}}</option><option value="side" data-i18n="player.side">{{player.side}}</option></select>
           <button class="btn" id="swap" data-i18n="player.swap">{{player.swap}}</button>
           <button class="btn" id="mute" aria-label="{{player.mute}}" aria-pressed="false" title="{{player.mute}}"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 5.6a9 9 0 0 1 0 12.8l-1.4-1.4a7 7 0 0 0 0-10z"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9zM15 10.4 16.4 9l2.1 2.1L20.6 9 22 10.4l-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg></button>
+          <button class="btn" id="shot" aria-label="{{player.shot}}" data-i18n-label="player.shot" title="{{player.shot}}" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9 4h6l1.500 2.500H21V20H3V6.500h4.500zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zm0 2a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/></svg></button>
+          <button class="btn" id="full" aria-label="{{player.full}}" title="{{player.full}}"><svg class="enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg><svg class="leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z"/></svg></button>
         </div>
       </div>
 
@@ -181,7 +181,6 @@
       <footer>
         <div class="open">
           <input type="file" id="folder2" webkitdirectory multiple><label class="btn folder" for="folder2" data-i18n="rec.another">{{rec.another}}</label>
-          <input type="file" id="files2" accept="video/x-msvideo,video/avi,video/mp4,.avi,.mp4" multiple><label class="btn" for="files2" data-i18n="rec.openFiles">{{rec.openFiles}}</label>
         </div>
         <p class="muted keys" data-i18n="rec.keys">{{rec.keys}}</p>
       </footer>

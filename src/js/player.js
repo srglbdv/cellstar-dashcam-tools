@@ -34,8 +34,9 @@ async function recordedDate(file) {
 }
 
 // Some models save each camera as its own file: ..._1.MP4 and ..._2.MP4, or the same with AVI.
+const half = /_([12])(\.(?:avi|mp4))$/i;
 function pairFiles(files) {
-  const pathOf = f => f.webkitRelativePath || f.name, half = /_([12])(\.(?:avi|mp4))$/i, pairs = new Map();
+  const pathOf = f => f.webkitRelativePath || f.name, pairs = new Map();
   for (const file of files) {
     const second = (half.exec(file.name) || [])[1] === "2", key = pathOf(file).replace(half, "$2");
     const pair = pairs.get(key) || pairs.set(key, {}).get(key);
@@ -54,11 +55,30 @@ async function describe({ first, second }) {
   return { file, second: first && second, onlySecond: !first, mp4, group, date: key, key: key || file.name, prefix: m ? m[1].toUpperCase() : "" };
 }
 
+// Adds recordings to a list that is already open. One that is there already is not repeated, and a second
+// file that arrives later joins its first. "added" holds what the user just picked, as it now is in the list.
+function merge(open, fresh) {
+  const list = [...open], added = [], nameOf = c => c.file.name.replace(half, "$2").toLowerCase();
+  const filesIn = c => [c.file, c.second].filter(Boolean).map(f => `${f.name.toLowerCase()} ${f.size}`);
+  for (const c of fresh) {
+    const twins = list.filter(o => nameOf(o) === nameOf(c));
+    const same = twins.find(o => o.date === c.date && filesIn(c).every(f => filesIn(o).includes(f)));
+    const other = same ? null : twins.find(o => !o.second && !c.second && !!o.onlySecond !== !!c.onlySecond && half.test(o.file.name) && half.test(c.file.name));
+    if (same) { added.push(same); continue; }
+    if (!other) { list.push(c); added.push(c); continue; }
+    const [first, second] = c.onlySecond ? [other, c] : [c, other], whole = { ...first, second: second.file };
+    list[list.indexOf(other)] = whole; added.push(whole);
+  }
+  return { list, added };
+}
+
 let listId = 0;
 const longDay = d => new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
+// the heading in the list has the year
+const shortDay = d => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(d));
 const make = (tag, className, ...children) => { const node = document.createElement(tag); node.className = className; node.append(...children); return node; };
 const dayOf = c => c.date ? short(c.date).slice(0, 10) : "";
-const inType = c => { const type = document.querySelector("#type :checked").value; return type === "all" || c.group === type; };
+const inType = c => { const type = $("type").value; return type === "all" || c.group === type; };
 let chosenDay = "", month = ""; // "yyyy-mm-dd", or "" for all dates; "yyyy-mm" on show
 // A change of time zone can move recordings to another day.
 function keepDay() { if (!clips.some(c => dayOf(c) === chosenDay)) chosenDay = ""; }
@@ -106,7 +126,9 @@ function stepMonth(direction) {
 // The list is rebuilt under one heading per day, so rows only need the time.
 function applyFilter() {
   const days = new Map();
-  $("dayText").textContent = chosenDay ? longDay(chosenDay) : tr("rec.allDates"); $("dayClear").hidden = !chosenDay;
+  $("dayText").textContent = chosenDay ? shortDay(chosenDay) : tr("rec.allDates");
+  // a filter that hides something stands out
+  $("day").classList.toggle("on", !!chosenDay); $("type").classList.toggle("on", $("type").value !== "all");
   for (const c of clips) {
     c.li.hidden = !((!chosenDay || dayOf(c) === chosenDay) && inType(c));
     if (c.li.hidden) continue;
@@ -128,29 +150,35 @@ function showDates(c) {
   c.typeNode.textContent = tr("group." + c.group);
 }
 function openList(open) { $("side").classList.toggle("expanded", open); $("listToggle").setAttribute("aria-expanded", open); }
-async function addFiles(list) {
+function makeRow(c) {
+  c.labelNode = make("b", ""); c.typeNode = make("small", "");
+  const kind = make("span", "kind " + c.group), go = make("span", "go");
+  kind.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
+  showDates(c);
+  c.button = make("button", "", kind, make("span", "what", c.labelNode, c.typeNode), go);
+  c.button.onclick = () => load(clips.indexOf(c), true);
+  c.li = make("li", "", c.button);
+}
+// A card replaces the list. With "keep", for single files, they join what is already open.
+async function addFiles(list, keep) {
   const found = [...list]; // the callers pick out the recordings
   if (!found.length) { notice($("viewError"), () => tr("rec.noVideo")); return; }
   notice($("viewError"), null);
-  const id = ++listId;
+  const id = keep ? listId : ++listId;
   const described = await Promise.all(pairFiles(found).map(describe));
   if (id !== listId) return;
-  unload();
-  clips = described.sort((a,b) => b.key.localeCompare(a.key));
-  current = -1;
+  const playing = keep ? clips[current] : undefined, { list: all, added } = merge(keep ? clips : [], described);
+  clips = all.sort((a,b) => b.key.localeCompare(a.key));
+  current = clips.indexOf(playing);
+  if (current < 0) { unload(); notice($("currentName"), () => tr("rec.choose")); }
   $("viewStart").hidden = true; $("app").hidden = false;
-  notice($("currentName"), () => tr("rec.choose"));
-  for (const c of clips) {
-    c.labelNode = make("b", ""); c.typeNode = make("small", "");
-    const kind = make("span", "kind " + c.group), go = make("span", "go");
-    kind.setAttribute("aria-hidden", "true"); go.setAttribute("aria-hidden", "true");
-    showDates(c);
-    c.button = make("button", "", kind, make("span", "what", c.labelNode, c.typeNode), go);
-    c.button.onclick = () => load(clips.indexOf(c), true);
-    c.li = make("li", "", c.button);
-  }
-  document.querySelector('#type [value="all"]').checked = true; chosenDay = ""; applyFilter();
-  openList(window.matchMedia("(max-width:860px)").matches);
+  added.forEach(makeRow);
+  $("type").value = "all"; chosenDay = ""; applyFilter();
+  // One file was picked to be watched, so open it. It waits for Play: a phone gives no sound without a tap.
+  if (keep && added.length === 1) {
+    const at = clips.indexOf(added[0]);
+    if (at === current) { added[0].button.setAttribute("aria-current", "true"); openList(false); } else load(at, false);
+  } else openList(window.matchMedia("(max-width:860px)").matches);
 }
 
 // Forgets the current card.
@@ -202,7 +230,7 @@ function unload() {
   $("listToggle").classList.remove("has");
   $("stage").textContent = ""; $("charts").hidden = true; $("mini").hidden = true; $("mapDialog").close(); $("frame").style.height = "";
   placeholder("player.chooseDot");
-  $("play").disabled = true; setPlaying(false); $("seek").disabled = true; $("seek").value = 0;
+  $("play").disabled = $("shot").disabled = true; setPlaying(false); $("seek").disabled = true; $("seek").value = 0;
   for (const id of ["clock","speed","accel"]) $(id).textContent = "–";
   notice($("note"), null); $("time").textContent = $("total").textContent = "0:00";
 }
@@ -282,7 +310,7 @@ async function load(i, autoplay) {
   current = i;
   clips.forEach(c => c.button.setAttribute("aria-current", c === clip));
   notice($("currentName"), () => labelOf(clip));
-  $("listToggle").classList.add("has");
+  $("listToggle").classList.add("has"); $("currentKind").className = "kind " + clip.group;
   openList(false);
   // Scroll only the list, never the page.
   const list = $("list"), row = clip.button.getBoundingClientRect(), box = list.getBoundingClientRect();
@@ -304,7 +332,7 @@ async function load(i, autoplay) {
       const tag = document.createElement("b"); const tagName = () => tr(names[n].key, { n: names[n].n });
       notice(tag, tagName);
       box.append(video, tag); $("stage").append(box);
-      views.push({ video, box, duration: source.duration, fps: source.fps, size: `${source.width}×${source.height}`, tag });
+      views.push({ video, box, side: names[n], duration: source.duration, fps: source.fps, size: `${source.width}×${source.height}`, tag });
     });
     if (!views.length) throw new Error("err.noPicture");
     if (sound) audio.src = blobURL(sound.parts, sound.type);
@@ -317,7 +345,7 @@ async function load(i, autoplay) {
     master.video.onpause = () => { setPlaying(false); sync(); };
     master.video.onseeked = () => { sync(true); update(); };
 
-    reveal(); $("play").disabled = false; $("seek").disabled = false; $("seek").max = master.duration;
+    reveal(); $("play").disabled = $("shot").disabled = false; $("seek").disabled = false; $("seek").max = master.duration;
     showNote(clip);
     arrange(); applyRate();
     $("swap").disabled = views.length < 2; $("mute").disabled = !sound;

@@ -77,13 +77,30 @@ test("plays without sensor tracks and refuses files without a picture", async ()
 });
 
 const page = `const $ = () => ({}); const tr = k => k, notice = () => {}; let model = null; const CAMERAS = [{ header: "A" }, { header: "M", views: ["rear", "front"] }, { header: "C", views: [] }], CameraSettings = { model: () => model };`;
-const { pairFiles, describe, sideNames, as } = require("./scripts")(["src/js/player.js"], "pairFiles, describe, sideNames, as: m => { model = m; }", page);
+const { pairFiles, merge, describe, sideNames, as } = require("./scripts")(["src/js/player.js"], "pairFiles, merge, describe, sideNames, as: m => { model = m; }", page);
 const named = (path, head = "") => ({ name: path.split("/").pop(), webkitRelativePath: path, slice: () => new Blob([head]) });
 
 test("puts the two files of one recording together", () => {
   const names = ["INFINITE/NNF_210101-101010-000001_1.MP4", "INFINITE/NNF_210101-101010-000001_2.MP4", "INFINITE/NNF_210101-101110-000002_2.AVI", "EVENT/NEF_210101-101010.avi"];
   assert.deepEqual(pairFiles(names.map(n => named(n))).map(p => [p.first?.webkitRelativePath, p.second?.webkitRelativePath]),
     [[names[0], names[1]], [undefined, names[2]], [names[3], undefined]]);
+});
+
+test("adds recordings to an open list without repeating them", async () => {
+  const read = names => Promise.all(pairFiles(names.map(n => named(n))).map(describe));
+  const names = list => list.map(c => [c.file.name, c.second && c.second.name || null]);
+  const open = await read(["INFINITE/NNF_210101-101010.avi", "INFINITE/NNF_210101-101110_2.MP4"]);
+  let { list, added } = merge(open, await read(["NNF_210101-101010.avi"]));
+  assert.equal(list.length, 2); assert.equal(added[0], open[0]);
+  ({ list, added } = merge(open, await read(["NNF_210101-101210.avi"])));
+  assert.equal(list.length, 3); assert.equal(added[0], list[2]);
+  assert.equal(open.length, 2);
+  // the front camera's file arrives after the rear one's
+  ({ list, added } = merge(open, await read(["NNF_210101-101110_1.MP4"])));
+  assert.deepEqual(names(list), [["NNF_210101-101010.avi", null], ["NNF_210101-101110_1.MP4", "NNF_210101-101110_2.MP4"]]);
+  assert.equal(added[0].onlySecond, false);
+  // and picking either half again changes nothing
+  assert.equal(merge(list, await read(["NNF_210101-101110_2.MP4"])).list.length, 2);
 });
 
 test("tells the kinds of recording apart by name and folder", async () => {

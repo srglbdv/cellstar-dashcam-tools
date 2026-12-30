@@ -4,7 +4,7 @@ const VIEWS = ["home", "recordings", "settings"];
 function show() {
   const name = location.hash.slice(1) || "home";
   if (!VIEWS.includes(name)) return; // an anchor inside the current view
-  if (name !== "recordings") { $("mapDialog").close(); if (master) master.video.pause(); }
+  if (name !== "recordings") { $("mapDialog").close(); setFull(false); if (master) master.video.pause(); }
   document.body.dataset.view = name;
   for (const view of VIEWS) $("view-" + view).hidden = view !== name;
   for (const link of document.querySelectorAll(".views a"))
@@ -134,7 +134,7 @@ async function isRecording(file) {
   } catch { return false; }
 }
 
-// Loose files: each kind goes to its own view and leaves the other alone.
+// Loose files: each kind goes to its own view and leaves the other alone. Recordings join those already open.
 async function openFiles(list) {
   const files = [...list];
   if (!files.length) return;
@@ -146,7 +146,7 @@ async function openFiles(list) {
   const playable = await Promise.all(others.map(async f => isVideo(f) || await isRecording(f)));
   const videos = others.filter((f, i) => playable[i]);
   if (config) await CameraSettings.load(config);
-  if (videos.length) await addFiles(videos);
+  if (videos.length) await addFiles(videos, true);
   if (!config && !videos.length) {
     const view = document.body.dataset.view;
     // say what arrived: on a phone that is often not what was tapped
@@ -182,6 +182,7 @@ if (APPLE_TOUCH) {
     reword(document.querySelector(`label[for="${id}"]`), key);
   }
   reword($("openHint"), "home.filesHint");
+  $("files2").removeAttribute("accept");
   // the recordings view already has its own "choose video files" buttons
   for (const id of ["folder", "folder2"]) { $(id).disabled = true; document.querySelector(`label[for="${id}"]`).hidden = true; }
 }
