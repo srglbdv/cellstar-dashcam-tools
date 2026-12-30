@@ -43,3 +43,18 @@ test("copes with one record and with none", () => {
   assert.deepEqual(buildRoute([null, null]), []);
   assert.equal(positionAt(drive([3]), 0).kmh, 36);
 });
+
+test("a tile that failed is not asked for again on every redraw", t => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1e12 });
+  const { tile, asked } = require("./scripts")(["src/js/map.js"], "tile, asked",
+    "const asked = [], $ = () => ({}), tr = key => key, drawCharts = () => {}; class Image { constructor() { asked.push(this); } }");
+  const redraw = () => { for (let i = 0; i < 100; i++) tile(17, 1, 1); };
+  redraw(); assert.equal(asked.length, 1);
+  asked[0].onerror();
+  redraw(); assert.equal(asked.length, 1);
+  tile(17, 1, 2); assert.equal(asked.length, 2); // its neighbours are not held back
+  t.mock.timers.tick(30000);
+  redraw(); assert.equal(asked.length, 3);
+  Object.assign(asked[2], { complete: true, naturalWidth: 256 }).onload();
+  redraw(); assert.equal(asked.length, 3); assert.equal(tile(17, 1, 1), asked[2]);
+});

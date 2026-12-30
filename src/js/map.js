@@ -2,16 +2,19 @@
 /* ---------- route and street map ---------- */
 const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const tiles = new Map();
+// The map is drawn many times a second, so a tile that failed waits before it is asked for again.
+const RETRY = 30000, failed = new Map(); // milliseconds; address and time of the failure
 let mapOn = false, mapFailed = false;
 
 function tile(z, x, y) {
   const url = TILES.replace("{z}", z).replace("{x}", x).replace("{y}", y);
   let img = tiles.get(url);
   if (!img) {
+    if (Date.now() - failed.get(url) < RETRY) return null;
     img = new Image();
     img.referrerPolicy = "strict-origin-when-cross-origin";
-    img.onload = () => { mapFailed = false; trackNote(); drawCharts(); };
-    img.onerror = () => { mapFailed = true; tiles.delete(url); trackNote(); };
+    img.onload = () => { failed.delete(url); mapFailed = false; trackNote(); drawCharts(); };
+    img.onerror = () => { mapFailed = true; tiles.delete(url); failed.set(url, Date.now()); trackNote(); };
     tiles.set(url, img);
     img.src = url;
   }

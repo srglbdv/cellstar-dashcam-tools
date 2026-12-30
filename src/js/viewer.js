@@ -109,7 +109,7 @@ $("seek").oninput = e => seekTo(+e.target.value);
 /* ---------- viewing choices (saved by core.js) ---------- */
 const defaultZone = () => $("zone").options[0].value; // this device, or Japan
 function setMap(on) {
-  mapOn = on; mapFailed = false; $("mapOn").checked = mapOn;
+  mapOn = on; mapFailed = false; failed.clear(); $("mapOn").checked = mapOn;
   trackNote(); $("showMap").hidden = mapOn; drawCharts();
 }
 function labelMute() {
